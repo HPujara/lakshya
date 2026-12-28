@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-IN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:; img-src 'self' data: file:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Lakshya · Personal finance in India</title>
+<link rel="stylesheet" href="app/style.css">
+<link rel="icon" href="app/mark.svg">
+</head><body>
+<header><div class="bar">
+<button class="brand" data-view="home" aria-label="Lakshya home">Lakshya<span>.</span></button>
+<nav aria-label="Views"><button data-view="home">Explore</button><button data-view="plan" aria-pressed="true">My goal</button><button data-view="age">By age</button><button data-view="stress">Stress tests</button><button data-view="compare">Compare</button><button data-view="family">Family</button><button data-view="products">Products</button><button data-view="costs">Prices &amp; tax</button><button data-view="evidence">Evidence</button></nav>
+<div class="themes" aria-label="Reading mode"><button data-theme="light" aria-pressed="true">Light</button><button data-theme="dark" aria-pressed="false">Dark</button><button data-theme="paper" aria-pressed="false">Newspaper</button></div>
+</div></header><div id="exportSlot" hidden>
+<button id="export" class="export"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Export CSV</button>
+</div>
+<noscript>Enable JavaScript to calculate scenarios locally.</noscript>
+<main id="front" hidden>
+<section class="cover">
+<div class="coverCopy">
+<div class="eyebrow"><i></i> Interactive personal finance &nbsp; / &nbsp; India</div>
+<h1>Your money,<br><em>over time.</em></h1>
+<p>What could you have at 60? How much would you need to save for college? Explore the numbers behind your plans.</p>
+<div class="heroActions"><button class="primary" data-view="age">Project my savings <span>↗</span></button><button class="quiet" data-view="plan">Plan for a goal →</button></div>
+</div>
+<figure class="feature">
+<figcaption><span class="eyebrow">The cost of waiting</span><span class="mono">FIG. 01</span></figcaption>
+<div class="featureHead"><div><small>At age 60</small><strong id="heroAmount"></strong></div><div class="segment" id="startYears" aria-label="Starting age"><button data-start="25" aria-pressed="true">25</button><button data-start="35" aria-pressed="false">35</button><button data-start="45" aria-pressed="false">45</button></div></div>
+<svg id="heroPlot" viewBox="0 0 530 235" role="img" aria-label="Illustrative balance at each age, divided into deposits and growth"></svg>
+<div class="between heroKey"><span><i></i>Deposits <b id="heroPaid"></b></span><span><i></i>Growth <b id="heroGain"></b></span></div>
+<div id="heroDelta" aria-live="polite"></div><p id="heroCaption"></p>
+</figure>
+</section>
+<section class="directory">
+<div class="sectionLine"><h2>Explore the data</h2><span class="eyebrow">Twelve interactive tools</span></div>
+<div class="indexGrid" id="stories"></div>
+</section>
+</main>
+<main id="schemePage" hidden>
+<section class="schemeHead">
+<div class="between"><div class="eyebrow">Product comparison &nbsp; / &nbsp; India</div><button class="export" id="schemeExport">Export CSV ↓</button></div>
+<div class="between schemeHeading"><h1 id="schemeTitle"></h1><div class="segment" id="schemeModes" role="group" aria-label="Product comparison"><button data-view="products">For myself</button><button data-view="child">For a child</button><button data-view="retire">Income</button><button data-view="epf">EPF</button><button data-view="deposit">Fixed deposits</button></div></div>
+<p id="schemeIntro"></p>
+</section>
+<button id="schemeEdit" class="primary wide">Edit assumptions ↓</button>
+<div class="schemeLayout">
+<section id="schemeInputs" aria-label="Product assumptions"><button id="schemeReturn" class="primary wide">See results ↑</button></section>
+<section id="schemeResult" aria-label="Product illustration"></section>
+</div>
+</main>
+<main id="costsPage" hidden>
+<div class="articleHead"><div class="eyebrow">Purchasing power &nbsp; / &nbsp; Capital gains</div>
+<h1>What do you get to <em>keep?</em></h1>
+<p>Measure the effect of rising prices on your money, then explore the tax on a single equity fund sale.</p></div>
+<article class="featureArticle" id="prices">
+<div class="chapter"><div class="eyebrow">01 &nbsp; / &nbsp; Prices</div><h2>What would the same basket cost?</h2>
+<p>Compare a December budget with a basket at December 2025 prices. Each year uses the first published all-India combined CPI inflation rate for December.</p>
+<label class="field">Starting December<select id="priceStart"></select></label>
+<label class="field">Starting budget<div class="entry"><span>₹</span><input type="number" id="priceBudget" value="100000" min="1" max="1000000000" required></div></label>
+</div>
+<div class="reading">
+<div id="priceResult" aria-live="polite"></div>
+<details><summary>Release dates and government sources</summary><div id="priceSources"></div></details>
+</div>
+</article>
+<article class="featureArticle" id="tax">
+<div class="chapter"><div class="eyebrow">02 &nbsp; / &nbsp; Equity funds</div><h2>What happens when you sell?</h2>
+<p>Model a full redemption of one qualifying Indian equity-oriented fund. Each purchase has its own holding period. NAV means price per unit.</p>
+<label class="field">Sale date<input id="sellDate" class="entry" type="date" value="2026-12-28" min="2026-04-01" max="2027-03-31" required></label>
+<label class="field">Sale NAV per unit<div class="entry"><span>₹</span><input id="sellNAV" type="number" value="150" step="any" min="0.0001" max="10000000" required></div></label>
+<label class="field">Long-term threshold already used<div class="entry"><span>₹</span><input id="used" type="number" value="0" min="0" max="125000" step="any" required></div></label>
+<p class="footnote">For an illustrative resident individual with no unused basic exemption, no surcharge, no rebate and no other losses. Assumes the required securities transaction tax conditions are met. Tax year 2026–27 only.</p>
+</div>
+<div class="reading"><div class="between"><h3>Purchase history</h3><button id="addLot" class="text">+ Add purchase</button></div>
+<div id="lots"></div>
+<div id="taxResult" aria-live="polite"></div>
+<details><summary>Calculation rules and exclusions</summary><div class="prose" id="taxNotes"></div></details>
+<div class="between articleActions"><button class="text" id="resetLots">Reset example</button><button class="sub" id="saveLots">Export sale CSV ↓</button></div></div></article>
+</main>
+<main id="planner">
+<section class="top"><div><div class="eyebrow" id="kicker">Personal goal planner</div>
+<h1 id="title">Education fund</h1></div>
+<div class="tools" id="plannerTools"><span class="badge" id="badge">Local scenarios</span>
+<button class="text" id="reset">↺ &nbsp;Reset example</button></div></section>
+<div role="alert" id="error">If this message stays visible, run Build and test.cmd in this folder to prepare the local data.</div>
+<div class="layout">
+<aside class="box">
+<form id="ageForm" hidden novalidate></form>
+<div id="goalInputs">
+<div class="between"><h2>Plan inputs</h2><span class="local">INR</span></div>
+<label class="field">Example goal<select id="goal" aria-label="Example goal"><option>Education fund</option><option>Home deposit</option><option>Retirement</option><option>Emergency fund</option><option>Custom goal</option></select></label>
+<form id="inputs" novalidate>
+<div id="basic"></div>
+<div class="allocation">
+<div class="between"><label for="equity">Equity allocation</label><strong id="mix"></strong></div>
+<input type="range" id="equity" min="0" max="100" step="5">
+<div class="between minor"><span>0% equity</span><span id="rest"></span></div>
+<label class="field">Non-equity portion<select id="defensive"><option value="fixed">Fixed rate · assumption</option><option value="gilt">Gilt fund · historical NAV</option></select></label>
+<p class="muted" id="giltNote" hidden>SBI Gilt Fund, Regular Growth. The balance can fall. This choice uses 2008–2025 for the full sample.</p>
+</div>
+<details id="model"><summary>Model assumptions</summary>
+<div id="advanced"></div>
+<label class="field">Equity history<select id="history"><option value="full">2006–2025 · 20 years</option><option value="recent">2011–2025 · 15 years</option></select></label>
+<label class="field">Sample blocks<select id="block"><option value="1">1 year</option><option value="2">2 consecutive years</option><option value="3">3 consecutive years</option></select></label>
+<label class="check"><input type="checkbox" id="glide">Reduce equity towards 20% over the last five years</label>
+</details>
+<div id="stressFields" hidden><h3>Shock settings</h3><div id="shocks"></div><button type="button" class="sub wide" id="clear">Clear shocks</button></div>
+</form>
+<div class="footnote" id="assumptions"></div></div>
+</aside>
+<section class="workspace">
+<div id="notice"></div>
+<section class="box" hidden id="familyForm">
+<h2>Two goals, one budget</h2>
+<p class="muted">Your plan is the first goal. Its monthly contribution becomes the total shared budget in this view. Enter a second goal below.</p>
+<div class="pair">
+<label class="field">Second goal today<div class="entry"><span>₹</span><input id="otherCost" type="number" min="1000" max="1000000000" value="500000" required></div></label>
+<label class="field">Saved separately<div class="entry"><span>₹</span><input id="otherSaved" type="number" min="0" max="1000000000" value="100000" required></div></label>
+</div>
+<label class="field">Years to second goal<div class="entry"><input id="otherYears" type="number" min="1" max="40" value="8" required></div></label>
+<div class="allocation"><div class="between"><label for="split">Share for first goal</label><strong id="splitLabel"></strong></div>
+<input id="split" type="range" min="0" max="100" step="1" value="70"></div>
+</section>
+<div id="results" aria-live="polite" aria-atomic="true"></div>
+<div id="body"></div>
+</section>
+</div>
+</main>
+<footer><button class="brand" data-view="home">Lakshya<span>.</span></button><span>Independent research &nbsp; / &nbsp; India &nbsp; / &nbsp; Inputs stay on this device</span><button class="text" data-view="evidence">Methods &amp; limitations ↗</button></footer>
+<script src="data/series.js"></script><script src="data/validation.js"></script><script src="app/engine.js"></script><script src="app/rules.js"></script><script src="app/projection.js"></script><script src="app/age.js"></script><script src="app/costs.js"></script><script src="app/edition.js"></script><script src="app/replay.js"></script><script src="app/history-ui.js"></script><script src="app/product-rules.js"></script><script src="app/products.js"></script><script src="app/product-ui.js"></script><script src="app/income.js"></script><script src="app/income-ui.js"></script><script src="app/ui.js"></script>
+</body></html>
