@@ -120,3 +120,54 @@ test('Matched monthly comparisons share the sampled years, PPF options and stres
   assert.deepEqual(age.compareMonthly(current,draws,pin),age.run(q,draws));
   assert.throws(()=>age.compareMonthly(current,draws,{...pin,ppf:12550}));
 });
+
+test('Retirement uses the actual order of accessible path balances before percentile sorting',()=>{
+  const q={...p,eqStart:10000,cashStart:2000,ppf:1000};
+  const d=age.paths(data,q,3);
+  for(const [i,k] of [1,0,2].entries())d.sample[i][0]=k;
+  const z=age.run(q,d);
+  const a=[1,0,2].map(k=>2000+10000*d.equity[k].reduce((m,v)=>m*(1+v/100),1));
+  assert.ok(a[0]>a[1]);
+  z.openings.forEach((o,i)=>{close(o.cash,a[i]);assert.equal(o.annuity,0);});
+  close(z.available,a.slice().sort((x,y)=>x-y)[1]);
+  close(z.mid-z.available,z.ppf.amount);
+});
+test('A PPF balance enters retirement once at full maturity and is excluded during a locked extension',()=>{
+  for(const [years,extend,eligible] of [[15,false,false],[16,true,true],[17,true,false],[17,false,true],[21,true,true]]){
+    const z=simulate({end:p.age+years,ppf:1000,extend,cash:500});
+    assert.equal(z.ppf.locked,!eligible);
+    for(const o of z.openings)close(o.cash,years*12*500+(eligible?z.ppf.amount:0));
+  }
+});
+test('Earlier missed expenses reduce opening cash but never create an extra retirement withdrawal',()=>{
+  const z=simulate({cash:100,expense:1300,ppf:1000});
+  assert.equal(z.missed,1);assert.ok(z.mid>0);
+  assert.ok(z.openings.every(o=>o.cash===0&&o.annuity===0));
+});
+test('By age to retirement uses each starting balance and an independent market sequence',()=>{
+  const I=require('../app/income'),L=require('../app/engine');
+  const q={...age.defaults,gilt:500,ppf:1000,end:45,extend:true};
+  const z=age.run(q,age.paths(data,q,31));
+  const r={...I.defaults.retire,age:q.end,end:75};
+  const plan={...L.defaults,defensive:'gilt'};
+  const paths=L.sample(L.history(data,plan),plan,z.n,I.seed);
+  const result=I.run(r,paths,z.openings);
+  close(z.available,result.opening.mid);
+  assert.equal(result.purchase.mid,0);
+  assert.equal(result.hits,z.openings.reduce((count,o,i)=>count+I.run({...r,cash:0},[paths[i]],[o]).hits,0));
+  assert.notEqual(result.opening.low,result.opening.high);
+});
+
+test('Retirement spending converts purchasing power once and keeps the entered amount in exports',()=>{
+  const q={...age.defaults,extraInflation:2};
+  const current=age.spendingAtRetirement(q,50000,true);
+  assert.equal(current.nominal,Math.round(50000*1.08**35));
+  assert.equal(current.entered,50000);assert.equal(current.current,50000);
+  const future=age.spendingAtRetirement(q,current.nominal,false);
+  assert.equal(future.nominal,current.nominal);
+  assert.ok(Math.abs(future.current-50000)<0.5);
+  assert.equal(age.spendingAtRetirement(age.defaults,50000,true).nominal,384304);
+  assert.equal(age.spendingAtRetirement({...q,inflation:0,extraInflation:0},50000,true).nominal,50000);
+  assert.throws(()=>age.spendingAtRetirement(q,10000000,true),/model limit/);
+  assert.throws(()=>age.spendingAtRetirement(q,0,false));
+});

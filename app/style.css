@@ -479,3 +479,268 @@ footer .text{text-align:right}
  #schemeModes button:nth-child(n+4){grid-column:span 3}
  .depositKey{font-size:12px}
 }
+
+/* Historical market comparison */
+#marketPage .schemeHead p{font:clamp(17px,1.4vw,21px)/1.45 var(--serif);color:var(--sub);max-width:870px}
+#marketInputs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:16px;padding:6px 0 23px;border-bottom:1px solid var(--ink)}
+#marketGilt{background:var(--tint)}
+#marketError:not(:empty){color:var(--orange);padding:24px 0}
+.marketFigure{padding:26px 0 14px}
+.marketFigure .between{flex-wrap:wrap}
+#marketPage h2{font-size:clamp(25px,2.1vw,34px);letter-spacing:-.035em}
+#marketBrief{max-width:850px;font-size:15px;line-height:1.6;color:var(--sub);margin:10px 0 18px}
+.marketVisual{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,22%);align-items:center;gap:4%}
+.marketTrack{min-width:0}
+#marketPlot{width:100%;display:block;cursor:crosshair;touch-action:pan-y;overflow:visible}
+#marketPlot text{font:11px var(--mono);fill:var(--sub)}
+#marketMonth{margin:8px 0 0 44px;width:calc(100% - 44px);height:24px}
+.marketRead{padding:10px 0 10px 8%;border-left:1px solid var(--line)}
+#marketDate{margin:0 0 8px}
+#marketValues>div{display:flex;align-items:center;gap:9px;font-size:13px;padding:12px 0;border-top:1px solid var(--line)}
+#marketValues b{font:normal 21px var(--serif);margin-left:auto;font-variant-numeric:tabular-nums}
+#marketValues>div:first-child b{color:var(--accent);font-weight:600}
+#marketWorst{margin:16px 0 0}
+#marketTables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4%}
+#marketTables section,#marketTables details{border-top:1px solid var(--ink);padding:22px 0;margin:0}
+#marketTables section:nth-child(4),#marketTables details{grid-column:1/-1}
+#marketTables p{max-width:860px;line-height:1.6;margin:12px 0 0;color:var(--sub)}
+#marketTables .scroll{overflow:auto}
+#marketTables th,#marketTables td{padding:11px 6px}
+.marketCell{display:inline-block;padding:3px 9px;min-width:56px;text-align:center}
+@media(min-width:761px){
+.indexGrid .story[data-view=markets]{grid-column:1/-1;display:grid;grid-template-columns:30% 1fr;column-gap:5%;padding:30px 0}
+.indexGrid .story[data-view=markets] svg{grid-row:1/5;grid-column:1;margin:0;align-self:center}
+.indexGrid .story[data-view=markets] strong{margin-top:10px}
+}
+@media(min-width:1001px) and (max-width:1190px){nav{gap:9px}.bar{gap:10px}nav button{font-size:11px}}
+@media(max-width:1190px){#marketTables{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){
+#marketInputs{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px}
+.marketVisual{display:block}
+.marketRead{border:0;padding:14px 0 0}
+#marketValues{display:grid;grid-template-columns:1fr 1fr;gap:0 4%}
+}
+@media(max-width:610px){
+#marketInputs{grid-template-columns:1fr 1fr;gap:0 12px}
+#marketInputs .field{margin-top:10px}
+#marketInputs .entry,#marketInputs select{height:35px;margin-top:3px}
+#marketInputs .field:nth-child(5){grid-row:4;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+#marketGilt{width:48%}
+#marketModes button{padding:6px 8px}
+#marketValues>div{display:grid;grid-template-columns:20px 1fr;gap:4px 9px;font-size:12px}
+#marketValues b{grid-column:2;margin:0}
+#marketPage .schemeHeading h1{font-size:clamp(32px,8.5vw,44px)}
+#marketPlot text{font-size:10px}
+#marketPage .footnote{font-size:12px}
+#marketTables section,#marketTables details{padding:18px 0}
+}
+
+
+@media(max-width:760px){
+  nav{grid-template-columns:repeat(12,minmax(0,1fr))}
+  nav button{grid-column:span 4}
+  nav button:nth-child(-n+8){grid-column:span 3}
+}
+@media(min-width:520px) and (max-width:760px){
+  nav{grid-template-columns:repeat(30,minmax(0,1fr))}
+  nav button:nth-child(n){grid-column:span 6}
+  nav button:nth-child(-n+6){grid-column:span 5}
+}
+
+
+#riskModels h3{margin:22px 0 10px}
+#riskModels .segment{max-width:100%;flex-wrap:wrap}
+#riskModels .muted{margin:14px 0}
+.riskYear{display:grid;grid-template-columns:46px minmax(0,1fr) 60px;align-items:center;gap:8px;font:13px/1.9 var(--mono)}
+.riskYear div{height:13px;position:relative;background:var(--tint)}
+.riskYear div:after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;border-left:1px solid var(--sub)}
+.riskYear i{position:absolute;height:100%}
+.riskYear b{text-align:right}
+.riskAxis{display:flex;justify-content:space-between;margin:0 68px 9px 54px;color:var(--sub);font-size:12px}
+#riskModels .text{margin-top:12px}
+
+
+@media(max-width:540px){
+  #riskModels table{font-size:12px;min-width:0}
+  #riskModels td,#riskModels th{white-space:normal;overflow-wrap:normal;padding:9px 4px}
+  #riskModels th{font-size:11px}
+  #riskModels td:first-child,#riskModels th:first-child{padding-left:0}
+  #riskModels .segment button{padding:6px 7px}
+  .riskAxis{font-size:10px;margin-left:40px;margin-right:45px}
+}
+
+.priceSwitch{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px;margin:18px 0 0}
+.priceSwitch .footnote{margin:0;flex:1 1 300px}
+
+#taxResult h3,#deductionResult h3{margin:22px 0 8px}
+#taxResult p+p{margin-top:10px}
+#costsPage .headlineNumber,#costsPage .taxTotal b{overflow-wrap:anywhere;max-width:100%}
+#costsPage .taxTotal>div{min-width:0}
+#costsPage .field input:invalid{outline:1px solid var(--accent)}
+#costsPage .articleActions{flex-wrap:wrap;gap:12px}
+#costsPage .reading{min-width:0}
+#costsPage .chapter{min-width:0}
+.costLinks{display:flex;flex-wrap:wrap;gap:10px 25px;margin-top:20px}
+#costsPage .featureArticle{scroll-margin-top:90px}
+
+.depositRequest{margin-top:15px;padding:12px;border:1px solid var(--line);background:var(--surface);min-width:0}
+.depositRequest .field{margin-top:12px}
+.depositRequest .text{margin-top:0}
+.depositRequest .pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.depositRequest .entry,.incomeForm input[type=date]{min-width:0;max-width:100%}
+.depositRequest select{padding:0 5px;font-size:13px}
+.depositRequest .requestNote{margin:10px 0 0}
+#depositAccess{padding-bottom:30px;margin-bottom:30px;border-bottom:2px solid var(--ink)}
+#addRequest:disabled{opacity:.5}
+#cashInputs{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.cashFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:0 16px}
+.cashFields input{min-width:0}
+#budgetCheck details{margin-top:15px}
+#budgetCheck details .scroll{max-height:440px}
+#budgetCheck thead{position:sticky;top:0;background:var(--surface)}
+
+
+#study .segment{flex-wrap:wrap;max-width:100%;margin:8px 0 14px}
+#study .segment button{font-size:13px}
+#study .field{max-width:360px;margin:5px 0 15px}
+#study h3{font:500 25px/1.15 var(--serif);margin:22px 0 10px}
+.studyCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);margin:15px 0}
+.studyCards>div{padding:16px 8px 15px 0;display:grid;gap:5px;align-content:start}
+.studyCards b{font:500 clamp(24px,2.65vw,43px)/1 var(--serif);letter-spacing:-.045em;overflow-wrap:anywhere}
+.studyCards>div:first-child b{color:var(--accent)}
+.studyCards span{font-size:12px;color:var(--sub)}
+.studyPlot{height:220px;display:grid;grid-template-columns:50px minmax(0,1fr);margin-top:9px}
+.studyPlot div{display:flex;flex-direction:column;justify-content:space-between;padding:4px 0;text-align:right;font:11px var(--mono);color:var(--sub)}
+#studyPlot{height:100%;width:100%;cursor:crosshair}
+#study details{border-top:1px solid var(--line);padding:14px 0}
+#study .studyEnd{border-top:1px solid var(--line);gap:12px;flex-wrap:wrap;padding-top:16px}
+#study .studyEnd span{margin:0}
+#study .studyBar{grid-template-columns:minmax(112px,31%) 1fr 56px;font-size:12px;line-height:1.35;min-height:29px}
+#study .studyBar>span{font-family:inherit;overflow-wrap:anywhere}
+#study .studyBar i{display:block;height:100%}
+#study .schemeRead{flex-wrap:wrap}
+#study input[type=range]{margin:10px 0}
+@media(max-width:480px){
+  #study .segment button{flex:1 1 40%;font-size:12px}
+  #study .studyBar{grid-template-columns:105px 1fr 48px;font-size:11px}
+  .studyCards span{font-size:11px}
+  #study .studyCards b{font-size:21px}
+}
+
+#scenarioPage .schemeHead p{font:clamp(17px,1.4vw,21px)/1.45 var(--serif);max-width:830px;color:var(--sub);margin-top:13px}
+#scenarioTabs{margin-top:8px;max-width:100%}
+#scenarioTabs button{font-size:14px;padding:8px 14px}
+#caseLayout{padding-bottom:35px;align-items:start}
+#caseLayout.wideCase{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4%}
+.wideCase #caseOutput{display:contents}
+#caseForm,#caseOutput,.caseSection{min-width:0}
+#caseForm{border-right:1px solid var(--line);padding-right:24px}
+#caseForm .field,#caseOutput .field{margin:15px 0}
+#caseForm input:not([type=checkbox]){min-width:0}
+#caseForm .allocation{font:24px var(--serif)}
+.caseSection h2,#caseForm h2{font:500 clamp(26px,2.25vw,36px)/1.12 var(--serif);letter-spacing:-.04em}
+.caseSection+.caseSection{border-top:1px solid var(--ink);padding-top:20px;margin-top:26px}
+.wideCase .caseSection+.caseSection{border-top:none;margin:0;padding:0}
+#scenarioPage details{border-top:1px solid var(--line);padding:14px 0}
+#scenarioPage details>.scroll{max-height:410px}
+#scenarioPage summary{font-size:14px}
+#scenarioPage th{position:sticky;top:0;background:var(--surface)}
+#scenarioPage .caseWarning{margin:14px 0;padding:10px 14px;background:var(--tint);border-left:3px solid var(--gold);line-height:1.5}
+.caseLinks{display:flex;gap:18px;margin:15px 0;flex-wrap:wrap}
+.lifePlot,.frontierPlot{width:100%;height:auto;display:block;margin:16px 0}
+.lifePlot{height:180px;border-bottom:1px solid var(--line)}
+.frontierPlot text{font:12px var(--mono);fill:var(--sub)}
+.caseAxis{text-align:center;margin-bottom:19px}
+.mixStrip{display:flex;height:10px;margin-top:18px}
+.caseJump{display:none}
+@media(max-width:900px){
+  .caseJump{display:block;margin-top:12px}
+  #caseOutput,#caseForm{scroll-margin-top:10px}
+  #scenarioPage .wideCase .caseJump{display:none}
+}
+.stabilityDots{margin:20px 7px 5px}
+.stabilityRow{display:grid;grid-template-columns:50px 1fr;gap:8px;align-items:center;font:12px var(--mono);margin:8px 0}
+.stabilityRow div{position:relative;height:28px;background:var(--tint)}
+.stabilityRow i{position:absolute;width:9px;height:9px;transform:translateX(-50%);background:var(--accent);border-radius:50%;opacity:.8}
+.indexGrid .story[data-view=scenarios]{grid-column:1/-1;display:grid;grid-template-columns:30% 1fr;column-gap:5%;padding:30px 0;border-left:0}
+.indexGrid .story[data-view=scenarios] svg{grid-row:1/5;grid-column:1;margin:0;align-self:center}
+.indexGrid .story[data-view=scenarios] strong{margin-top:10px}
+.indexGrid .story[data-view=markets]{border-left:0}
+@media(min-width:1001px) and (max-width:1380px){nav{min-width:0;overflow-x:auto;gap:10px}nav button{font-size:12px}.bar{gap:12px}}
+@media(max-width:1000px){nav{overflow-x:auto}}
+@media(max-width:900px){
+  #caseLayout.wideCase{display:block}
+  #caseForm{border:none;border-bottom:1px solid var(--ink);padding:0 0 20px}
+  #caseLayout{display:flex;flex-direction:column;align-items:stretch}
+  #caseForm>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  #caseForm>div>*:not(.field){grid-column:1/-1}
+  #caseForm .field{margin:8px 0;display:flex;flex-direction:column;justify-content:space-between}
+  .wideCase .caseSection+.caseSection{border-top:1px solid var(--ink);margin-top:18px;padding-top:18px}
+}
+@media(max-width:760px){
+  .indexGrid .story[data-view=scenarios]{display:flex;flex-direction:column}
+  .indexGrid .story[data-view=scenarios] svg{margin:15px 0;width:100%;height:90px}
+  #scenarioPage .schemeHeading h1{font-size:clamp(30px,8.5vw,42px)}
+  #scenarioTabs button{font-size:12px;padding:8px 10px}
+  #caseLayout .studyCards b{font-size:clamp(18px,5.5vw,30px)}
+  #caseLayout .studyCards span{font-size:11px}
+  #caseLayout th,#caseLayout td{padding:9px 6px;font-size:12px}
+  #caseLayout .frontierPlot{min-width:0}
+  #caseLayout .frontierPlot text{font-size:19px}
+}
+
+/* Savings dashboard */
+.reviewLink{margin-top:18px}
+.reviewGrid{display:grid;grid-template-columns:minmax(310px,32%) minmax(0,1fr);gap:4%;padding:26px 0;border-top:2px solid var(--ink)}
+.reviewGrid>section:first-child{border-right:1px solid var(--line);padding-right:9%}
+.reviewGrid h2,#reviewNotes h2,#reviewGuide h2{font:normal clamp(23px,2.2vw,34px)/1.15 var(--serif);letter-spacing:-.8px}
+.reviewEntry{display:grid;grid-template-columns:1fr 1fr minmax(90px,1.2fr);gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;font-size:13px}
+.reviewEntry:first-child{margin-top:18px;color:var(--sub);font-size:12px}
+.reviewEntry>*:nth-child(n+2){text-align:right}
+.reviewEntry input.entry{margin:0;padding:6px 8px;min-width:0;font-weight:600}
+.reviewEntry input:invalid{border-color:var(--orange)}
+.reviewPair,.reviewMetrics,.reviewKey{display:flex;gap:5%;flex-wrap:wrap;align-items:center}
+.reviewPair{justify-content:space-between;padding:14px 0}
+.reviewPair b,.reviewMetrics strong{display:block;font:normal clamp(19px,1.6vw,26px) var(--serif);overflow-wrap:anywhere}
+.reviewPair span:last-child,.reviewMetrics>div:last-child,.reviewKey span:nth-child(2){color:var(--accent)}
+.reviewMetrics{margin:14px 0;gap:12%}
+.reviewMetrics strong{font-size:clamp(28px,3vw,48px);letter-spacing:-.04em}
+.reviewDelta{background:var(--tint);border-left:3px solid var(--accent);padding:12px;font-size:14px}
+.reviewHead{margin:26px 0 12px;flex-wrap:wrap}
+.reviewKey{font-size:13px}.reviewKey span:first-child{color:var(--gold)}.reviewKey small{margin-left:auto;color:var(--sub)}
+#reviewChart svg{width:100%;display:block;margin:4px 0}
+#reviewChart .footnote,#reviewPoint .footnote{margin:0}
+#reviewYear{width:68%;margin:0;height:36px;accent-color:var(--accent)}
+#reviewPoint{border-top:1px solid var(--line)}
+#reviewProblem:not(:empty){padding:14px;background:var(--sand);margin:10px 0}
+#reviewNotes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 4%;padding:24px 0;border-top:2px solid var(--ink)}
+#reviewNotes p{color:var(--sub);font-size:13px;margin:12px 0;max-width:82ch}
+#reviewNotes details,#reviewNotes>p{grid-column:1/-1}
+#reviewNotes details{border-top:1px solid var(--line);padding-top:12px}
+#reviewNotes summary{font-size:18px}
+#reviewNotes table{width:100%;margin:12px 0;min-width:0}
+#reviewNotes td,#reviewNotes th{white-space:nowrap;padding:10px 8px}
+#reviewNotes .scroll{overflow-x:auto}
+#reviewTitle:focus{outline:none}
+@media(max-width:850px){
+.reviewGrid,#reviewNotes{grid-template-columns:minmax(0,1fr);gap:24px}
+.reviewGrid>section:first-child{border-right:none;border-bottom:1px solid var(--line);padding:0 0 16px}
+.reviewEntry{grid-template-columns:1fr 1fr 1.15fr}
+#reviewYear{width:56%}.reviewMetrics{gap:8%}.reviewKey{gap:10px}.reviewKey small{font-size:10px}
+.reviewEntry>span{overflow-wrap:anywhere}.reviewPair>span{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}#reviewPage *{transition:none!important}}
+
+#reviewError:not(:empty){background:var(--sand);padding:12px;margin:8px 0}
+#reviewNotes .scroll{scrollbar-width:thin}
+@media(max-width:600px){#reviewNotes .scroll::before{content:'Swipe sideways for more columns →';display:block;font:12px var(--mono);color:var(--sub);margin-top:12px}}
+
+.localGuide:not(:empty){display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);gap:4%;padding:24px 0;border-top:2px solid var(--ink)}
+.localGuide .eyebrow{margin-bottom:12px}
+.localGuide .askLine{display:flex;gap:10px;align-items:center;margin:8px 0 12px}
+.localGuide .entry{min-width:0;margin:0;background:var(--surface)}
+.localGuide .prompts{display:flex;gap:8px 16px;flex-wrap:wrap}
+.localGuide .prompts button{font-size:13px;color:var(--accent);text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--pale)}
+.localGuide [role=status]:not(:empty){border-left:3px solid var(--accent);background:var(--tint);padding:14px;margin:16px 0 0;line-height:1.6;overflow-wrap:anywhere}
+#lifeGuide:not(:empty){grid-template-columns:minmax(0,1fr);gap:12px}
+@media(max-width:850px){.localGuide:not(:empty){grid-template-columns:minmax(0,1fr);gap:12px}}

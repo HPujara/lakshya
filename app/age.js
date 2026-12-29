@@ -94,6 +94,12 @@ function mixComparison(p,z){
     table(['Investment or result','Pinned','Current'],rows)+
     '<p class="footnote">Total paid in includes opening balances. The headline compares future rupees before tax. The chart’s range and paid-in line describe the current mix.</p></div>');
 }
+function ageIncomeLink(p,z){
+  if(p.end<19||p.end>85)return '';
+  const message=z.ppf.locked?'This excludes PPF until maturity. No later PPF withdrawal is assumed.':'This includes any PPF eligible for full withdrawal.';
+  return '<div class="nextIncome"><div><b>How long could these savings last?</b><p>Test spending from age '+p.end+' using all '+number.format(z.n)+' current balances. '+(p.ppf?message:'')+'</p></div>'+
+    '<button type="button" id="useAgeBalances" data-action="age-retire" class="sub">Test retirement →</button></div>';
+}
 function ageCashNote(p,z){
   if(!p.ppf)return '';
   const note=z.ppf.locked?'The PPF balance has not reached its next full maturity. Excluding it leaves a median of '+rs(z.available)+' in the other accounts.':'The PPF balance has reached a full maturity date in this illustration.';
@@ -176,10 +182,11 @@ function drawAge(){
   if(z.missed)$('notice').innerHTML+='<br>Insufficient flexible savings for the expense in '+pct(z.missed)+' of paths. The simulation spends the available amount only.';
   $('results').innerHTML=ageStats(p,z);
   $('body').innerHTML='<div class="sensitivity">'+(z.years>18?'This '+z.years+'-year projection resamples 18 years of market data. ':'Based on 18 years of paired market data. ')+'The range shows scenarios, not a guaranteed outcome.</div>'+
-    ageChart(p,z)+mixComparison(p,z)+ageCashNote(p,z)+ageBreakdown(p,z)+priceComparison(p,z,'age')+compareAge(p,z)+ageTests(p,z)+box(episodePanel())+ageSensitivity(p,z)+ageDetails(p,z);
+    ageChart(p,z)+'<div class="nextIncome"><div><b>Compare two monthly mixes</b><p>Inspect each age, ask about the figures and save a report.</p></div><button class="sub" data-view="review">Open dashboard →</button></div>'+mixComparison(p,z)+ageCashNote(p,z)+ageIncomeLink(p,z)+ageBreakdown(p,z)+priceComparison(p,z,'age')+compareAge(p,z)+ageTests(p,z)+box(episodePanel())+ageSensitivity(p,z)+ageDetails(p,z);
   chart();
 }
 function ageAction(action){
+  if(action==='age-retire'){linkIncome('age');return;}
   if(action==='age-pin'){
     try{pinnedMix=ByAge.monthlyMix(readAge());}catch{draw();return;}
     draw();return;

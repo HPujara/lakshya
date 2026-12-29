@@ -81,7 +81,9 @@
   function run(p,draws,trace=false,thresholds=null,crashAt=Math.max(1,p.years-1),options={}) {
     validate(p);
     const n=draws.length, years=p.years;
-    const transfer=options.transfer;
+    const transfer=options.transfer,payments=options.payments;
+    if(payments&&(transfer||thresholds||!Array.isArray(payments)||payments.length!==years*12||
+      Array.from(payments).some(v=>!Number.isFinite(v)||v<0)))throw Error('Invalid dated contributions.');
     if(transfer&&(!Number.isInteger(transfer.after)||transfer.after<1||transfer.after>=years||
       !Number.isSafeInteger(transfer.budget)||transfer.budget<p.sip||transfer.budget>ranges.sip[1]))
       throw Error('Invalid contribution transfer.');
@@ -124,7 +126,7 @@
             }
             if(!Number.isFinite(monthly)||monthly<=0)throw new Error('Bad growth factor.');
             growth*=monthly;
-            deposits=deposits*monthly+(m>=pause?1:0);
+            deposits=deposits*monthly+(payments?payments[i*12+m]:m>=pause?1:0);
             high=Math.max(high,growth);
             low=Math.min(low,growth);
             inside=Math.max(inside,1-growth/high);
@@ -139,7 +141,8 @@
         const contribution=i<p.delay?0:step[i]*deposits;
         units*=factor;
         // Later deposits use the entire household budget, independent of the initial split.
-        if(transfer&&i>=transfer.after)base+=transfer.budget*contribution;
+        if(payments)base+=deposits;
+        else if(transfer&&i>=transfer.after)base+=transfer.budget*contribution;
         else units+=contribution;
         if (event && p.expense) {
           base-=p.expense;
@@ -156,7 +159,10 @@
         if (trace) bands[y].push(Math.max(0,snap(base+units*p.sip+unfunded)));
       }
       const amount=Math.max(0,snap(base+units*p.sip+unfunded));
-      if (need===0 && amount+32*Number.EPSILON*target>=target) hits++;
+      const met=need===0 && amount+32*Number.EPSILON*target>=target;
+      if(met)hits++;
+      if(options.outcomes)options.outcomes.push(met);
+      if(options.balances)options.balances.push(amount);
       if (index+32*Number.EPSILON*scale(p,years)<scale(p,years)) below++;
       finals.push(amount);
       falls.push(dd);

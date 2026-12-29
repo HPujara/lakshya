@@ -289,13 +289,11 @@ function evidence(){
   const windows=Lab.replay(p,Lab.history(data,p),p.defensive==='gilt'?data.gilt.start:data.start),n=windows.length;
   const hits=windows.reduce((a,v)=>a+v.hit,0);
   const source='<a href="'+data.source+'" target="_blank" rel="noopener noreferrer">NSE Indices · Nifty 50 white paper, Exhibit 14 ↗</a>';
-  return box(header('Replay consecutive years',n?hits+' of '+n+' historical sequences met this goal. Your selected holdings, fees, inflation and shocks apply.':'The horizon exceeds the history selected. No complete historical window is available.')+
+  return studyPanel()+box(header('Replay consecutive years',n?hits+' of '+n+' historical sequences met this goal. Your selected holdings, fees, inflation and shocks apply.':'The horizon exceeds the history selected. No complete historical window is available.')+
     (n?table(['Calendar years','End balance','Future goal','Outcome'],windows.map(v=>[v.start+'–'+v.end,rs(v.amount),rs(r.target),v.hit?'Met':v.gap?'Expense missed':'Short'])):'')+
     '<p class="footnote">Adjacent windows overlap. These observations are not independent, and the plan parameters are hypothetical. Month-end data can still hide large daily losses.</p>')+
     box(scorePanel())+validationPanel()+auditPanel()+
-    box(header('Can a model forecast volatility?','144 one-month-ahead tests, January 2011 to December 2022. Errors are in annualised percentage points. Lower is better.')+
-    table(['Model','Months','Mean absolute error','Root mean square error'],data.volatility.map(z=>[z.model,z.n,z.mae.toFixed(2),z.rmse.toFixed(2)]))+
-    '<p class="muted">Ridge regression used trailing 1, 3 and 12 month log volatility averages. It had smaller errors in this retrospective test. It does not predict investment returns and is excluded from the goal simulation.</p>')+
+    box(riskModels())+
     box(header('How well did the ranges hold up?','One-year Nifty 50 total returns, tested retrospectively from 2016 to 2022. Each prediction uses only earlier years.')+
     table(['Reference','Years','80% coverage','CRPS (pp)','Brier'],data.summary.map(x=>[x.model,x.n,x.model==='Zero return'?'—':pct(x.covered),x.crps.toFixed(2),x.brier.toFixed(3)]))+
     '<p class="muted">Coverage counts actual annual returns inside the 10th–90th percentile range. CRPS measures distribution error and Brier measures error in the probability of a negative year. Smaller errors are better. Zero return is a point forecast.</p>'+
@@ -307,24 +305,47 @@ function evidence(){
     '<p class="muted">All 217 levels were cross-checked. For four dates the latest available NAV preceded the equity close.</p>'+
     table(['Equity close','NAV used','Days earlier'],data.gilt.gaps.map(v=>[v.date,v.observed,v.lag]))+
     '<p class="footnote">NAV means net asset value per unit. The December 2025 closing NAV of ₹66.3995 matches <a href="'+data.gilt.source+'" target="_blank" rel="noopener noreferrer">SBI’s December factsheet</a>. This sample covers one surviving fund. Its history cannot establish typical category performance.</p>')+
-    box(header('Source reconciliation','The 2004 and 2005 annual returns differ across sources. These years were excluded and the simulation starts in 2006.')+
-    table(['Excluded year','Published annual','From daily levels'],data.conflicts.map(v=>[v.year,v.reference+'%',v.computed.toFixed(3)+'%']))+
+    box(header('Source reconciliation','The archived daily returns agree with the 2025 paper at its printed precision. The 2026 paper gives different values for both years. The cause is unknown. Both years stay outside the planner.')+
+    table(['Excluded year','2025 paper','2026 paper','From daily levels'],data.conflicts.map(v=>[v.year,v.prior.toFixed(2)+'%',v.reference+'%',v.computed.toFixed(3)+'%']))+
+    '<p class="footnote">NSE Indices · Exhibit 14, INR total returns · <a href="'+data.priorSource+'" target="_blank" rel="noopener noreferrer">2025 edition</a> · <a href="'+data.source+'" target="_blank" rel="noopener noreferrer">2026 edition</a></p>'+
     '<p class="footnote">Sources · <a href="https://github.com/Harshitha-282007/nifty50-volatility-forecasting/blob/1ad9549e45ad60222371db58465eedfde31b2813/data/raw/nifty50_tri.csv" target="_blank" rel="noopener noreferrer">Daily archive A</a> · <a href="https://github.com/stockpilot-hq/stockpilot-engine/blob/dd514aefa42a1a689ad374c63ae347a75ef77784/data/nifty50_tri.csv" target="_blank" rel="noopener noreferrer">Daily archive B</a>. The archives may share an upstream source.</p>')+
     box('<h2>Data and assumptions</h2><h3>Equity history</h3><p>'+source+'</p><p>240 month-end Nifty 50 total returns in rupees, 2006–2025. Two archived daily series matched on 6,824 observations through 4 December 2026. Each included calendar year matches the published annual return to one decimal place. The fixed component is a constant scenario, with no credit or price risk model. Cash flows, inflation and costs are editable assumptions.</p>'+
     '<h3>How paths are built</h3><p>Each of 4,000 paths draws blocks of '+p.block+' consecutive year(s) with replacement from the selected period. Blocks never wrap. Edge years appear less often for longer blocks. We rebalance monthly. The fixed growth rate and fee are converted to monthly factors. Deposits arrive at month end after returns and fees. The step-up is the yearly increase in deposits. It applies even after a temporary pause. Target success selects the share of paths for reverse planning.</p>'+
     '<h3>What counts as success?</h3><p>The ending balance must cover the inflation-adjusted target and any emergency expense must have been payable on its due date. Unfunded withdrawals are counted as a failure. The downside gap counts those paths as a full goal loss. The balance can recover from zero with future contributions. No borrowing is assumed. The reverse calculation solves the minimum starting contribution for each path and rounds up to whole rupees.</p>'+
-    '<h3>Limits</h3><p>All results are pre-tax. The goal planner excludes product-specific rules, lock-ins, trading costs and guarantees. A fixed rate is an assumption. This research tool provides no investment recommendation.</p>'+
+    '<h3>Limits</h3><p>Goal, By age and retirement projections are pre-tax. Separate fund sale and deposit examples illustrate taxes. The goal planner excludes product-specific rules, lock-ins, trading costs and guarantees. A fixed rate is an assumption. This research tool provides no investment recommendation.</p>'+
     '<h3>By age uses separate inputs</h3><p>That view samples 216 aligned equity, gilt fund and gold ETF months from 2008–2025. Each account keeps its own deposits. Its PPF illustration assumes a new April opening and a constant rate. See the By age view for sources and limits.</p>'+
     '<p>Run seed '+Lab.seed+' · '+data.sha256.slice(0,12)+' · <a href="docs/methods.md">Method notes</a></p>','prose');
+}
+function budgetInputs(){
+  return Object.fromEntries(Object.keys(Household.defaults).map(k=>{
+    const el=$('budget-'+k);
+    return [k,k==='start'?el.value:el.valueAsNumber];
+  }));
+}
+function budgetPanel(z,baseline){
+  const months=z.rows;
+  const first=months[0];
+  const breakdown=months.map(v=>[v.date,rs(v.salary),rs(v.transfer),rs(v.paidLiving),rs(v.paidEMI+v.catchUp),rs(v.arrears),rs(v.one+v.two),rs(v.cash),rs(v.gap)]);
+  return box('<div id="budgetCheck"><div class="caps">Household affordability · '+first.date+' to '+months.at(-1).date+'</div>'+
+    header('Can your budget cover both contributions?', 'Edit income and costs under Monthly income, expenses & loan. Each month pays the current EMI, overdue instalments and living costs, then protects your reserve. The remainder funds the planned split up to each deadline.')+
+    '<div class="transferHeadline"><strong>'+pct(z.both/z.n)+'</strong><span>of paths meet both goals after contribution limits, versus '+pct(baseline.both/baseline.n)+' as planned</span></div>'+
+    '<p class="muted">'+(z.firstCut?'Contributions first fall short in '+z.firstCut+'. Total reduction is '+rs(z.missed)+'.':'The full contribution schedule fits.')+' '+(z.firstGap?'Unpaid household bills first appear in '+z.firstGap+' and total '+rs(z.unpaid)+'.':'All household bills fit.')+'</p>'+
+    (z.extra?'<div class="note"><b>'+rs(z.extra)+' extra opening cash</b><p>This would cover all bills and scheduled deposits while maintaining your reserve each month. The largest gap occurs in '+z.tightest+'.</p></div>':'')+
+    table(['First month','Amount'],[['Pay',rs(first.salary)],['Living costs',rs(first.living)],['Loan instalment',rs(first.payment)],['Reserve target',rs(first.floor)],['Goal contributions',rs(first.one+first.two)],['Closing cash',rs(first.cash)]])+
+    '<p class="footnote">Deposit cash received '+rs(z.receipts)+' · Ending cash '+rs(z.cash)+' · Scheduled loan balance '+rs(z.loan)+' plus overdue instalments '+rs(z.arrears)+'. Goal success counts only the two goals. Missed instalments carry forward without penalties or additional interest. Unpaid living costs are recorded once. Cash earns no interest.</p>'+
+    '<details><summary>Monthly household ledger</summary>'+table(['Month','Pay','Deposit','Living paid','Loan paid','Overdue','Goals','Cash left','New gap'],breakdown)+'</details></div>');
 }
 function household(){
   const second={target:Number($('otherCost').value),years:Number($('otherYears').value),saved:Number($('otherSaved').value)};
   const first=Math.round(p.sip*Number($('split').value)/100);
   $('splitLabel').textContent=$('split').value+'%';
+  if(document.querySelector('#cashInputs :invalid'))throw Error('Check the monthly household amounts and budget start date.');
   if(document.querySelector('#familyForm :invalid')) throw new Error('Check second goal amounts and horizon. Enter whole rupees and 1–40 years.');
   const result=Lab.family(p,second,draws,first);
   const redirect=p.years===second.years?result:Lab.family(p,second,draws,first,true);
-  return {second,first,result,redirect,schedule:Lab.familySchedule(p,second,first)};
+  const inputs=budgetInputs();
+  const budget=Household.assess(inputs,p,second,first,draws,$('linkFD').checked?currentDeposit():null);
+  return {second,first,result,redirect,budget,inputs,schedule:Lab.familySchedule(p,second,first)};
 }
 function rolloverPanel(z,redirect,schedule,second){
   if(p.years===second.years)return box('<div id="rolloverPanel">'+header('Same deadline','Both goals end in year '+p.years+'. There are no later months to redirect the freed deposits.')+'</div>');
@@ -348,13 +369,13 @@ function rolloverPanel(z,redirect,schedule,second){
     '<p class="muted">'+best+'</p></details></div>');
 }
 function family(){
-  const {second,first,result:z,redirect,schedule}=household();
+  const {second,first,result:z,redirect,schedule,budget,inputs}=household();
   const share=n=>pct(n/z.n);
   const rows=[[$('goal').value,p.years,rs(first),share(z.one)],['Second goal',second.years,rs(p.sip-first),share(z.two)]];
   return box('<div class="caps">Shared monthly budget · '+rs(p.sip)+'</div><h2 class="big">'+share(z.both)+' of paths meet both goals</h2>'+
     '<p class="muted">'+number.format(z.both)+' of '+number.format(z.n)+' shared market paths. Both goals must be funded on their own dates.</p>'+
     table(['Goal','Years','Starting amount','Met'],rows))+
-    rolloverPanel(z,redirect,schedule,second)+
+    budgetPanel(budget,z)+rolloverPanel(z,redirect,schedule,second)+
     box(header('How much does the split matter?', 'With deposits stopping at each deadline, testing every whole-rupee split on these same simulated paths gives a maximum joint share of '+share(z.best)+'.')+
     '<div class="note"><b>'+ (z.best===0?'No split funds both goals in this sample.':rs(z.bestFirst)+' for the first goal · '+rs(p.sip-z.bestFirst)+' for the second')+'</b><p>This comparison uses the same paths to choose and evaluate the split. It is an in-sample illustration, not a recommended allocation.</p></div>'+
     '<p class="footnote">The two pots keep separate balances and share the same annual step-up, return history, inflation, costs and shock dates. Each taper follows its own deadline. Any emergency expense comes from the first pot only. The main results stop each contribution at its own deadline. Other views use the original single-goal amount.</p>');
@@ -390,6 +411,7 @@ function draw(){
     if(r.cashGap) $('notice').innerHTML+='<br>Expense missed in '+pct(r.cashGap)+' of paths. These paths fail even if savings later recover.';
     $('results').innerHTML=['evidence','family'].includes(view)?'':stats();
     $('body').innerHTML=views[view]();
+    if(view==='evidence')initStudy();
     chart();
   }catch(e){
     $('error').textContent=e.message;
@@ -411,7 +433,8 @@ function download(){
     ...r.bands.map(v=>[v.y,v.y?Lab.weight(p,v.y):'',v.low,v.mid,v.high,v.target])];
   if(view==='stress')csv.push(...episodeCSV());
   if (view==='family'){
-    const {second,first,result:z,redirect,schedule}=household();
+    const {second,first,result:z,redirect,schedule,budget,inputs}=household();
+    csv.push(['Budget inputs'],...Object.entries(inputs),['Linked deposit',$('linkFD').checked],['Affordable joint hits',budget.both],['Extra opening cash',budget.extra],['Tightest month',budget.tightest??'None'],Object.keys(budget.rows[0]),...budget.rows.map(Object.values));
     csv.push(['Family calculation','Single-goal rows above are before splitting'],['Other target',second.target],
       ['Other saved',second.saved],['Other years',second.years],['First SIP',first],['Second SIP',p.sip-first],
       ['Joint hits',z.both],['Best joint hits in sample',z.best],['First amount at best split',z.bestFirst],
@@ -429,6 +452,7 @@ function saveCSV(csv,filename){
   setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 function switchTo(next,push=true){
+  document.querySelectorAll('.localGuide').forEach(el=>el.replaceChildren());
   view=next;real=false;
   if(push&&route()!==next)location.hash=next;
   draw();window.scrollTo(0,0);
@@ -440,8 +464,9 @@ $('inputs').oninput=()=>{
   clearTimeout(timer);timer=setTimeout(draw,200);
 };
 $('goal').onchange=()=>{assign({...D,...goals[$('goal').selectedIndex]});draw();};
-$('familyForm').oninput=()=>{clearTimeout(timer);timer=setTimeout(draw,200);};
-$('reset').onclick=()=>{inspectedStart='';replayTiming[view==='age'?'age':'stress']='last';if(view==='age'){resetAge();return;}document.querySelectorAll('#familyForm input').forEach(el=>el.value=el.defaultValue);$('goal').selectedIndex=0;assign(D);real=false;$('model').open=false;switchTo('plan');};
+for(const [k,v] of Object.entries(Household.defaults))$('budget-'+k).defaultValue=v;
+$('familyForm').oninput=()=>{$('export').disabled=true;clearTimeout(timer);timer=setTimeout(draw,200);};
+$('reset').onclick=()=>{inspectedStart='';replayTiming[view==='age'?'age':'stress']='last';if(view==='age'){resetAge();return;}$('linkFD').checked=false;$('cashInputs').open=false;document.querySelectorAll('#familyForm input:not([type=checkbox])').forEach(el=>el.value=el.defaultValue);$('goal').selectedIndex=0;assign(D);real=false;$('model').open=false;switchTo('plan');};
 $('clear').onclick=()=>{assign(neutral);draw();};
 $('export').onclick=download;
 $('edit').onclick=()=>document.querySelector('aside').scrollIntoView({behavior:'smooth'});

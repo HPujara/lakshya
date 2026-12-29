@@ -58,3 +58,41 @@ class MonthlyTests(unittest.TestCase):
             self.assertEqual(len(months),12)
             pct=100*(math.prod(1+row['total_return_pct']/100 for row in months)-1)
             self.assertAlmostEqual(pct,reference[year],delta=.05001)
+
+    def test_ewma_chronology(self):
+        rows=[dict(x,vol=12.0) for x in self.rows]
+        rows[60]['vol']=24
+        predictions=volatility.evaluate(rows)
+        self.assertEqual(predictions[0]['month'],'2011-01')
+        self.assertAlmostEqual(predictions[0]['EWMA'],12)
+        self.assertAlmostEqual(predictions[1]['EWMA']**2,144+(576-144)*(1-2**(-1/3)))
+        self.assertAlmostEqual(predictions[4]['EWMA']**2-144,(predictions[1]['EWMA']**2-144)/2)
+        rows[0]['vol']=0
+        with self.assertRaisesRegex(ValueError,'positive'):
+            volatility.evaluate(rows)
+
+    def test_paired_resampling(self):
+        self.assertEqual(volatility.resample([1.5]*13,6),[1.5,1.5])
+        self.assertEqual(volatility.resample([1,2,3,4],4),[2.5,2.5])
+        x=[1,8,-5,0,1,-3,2,0]
+        self.assertEqual(volatility.resample(x,3),volatility.resample(x,3))
+        self.assertEqual(volatility.resample(x,2),[-v for v in reversed(volatility.resample([-v for v in x],2))])
+        for values,block in [([],2),([1,2],3),([1,2],0),([1,float('nan')],1)]:
+            with self.assertRaises(ValueError):
+                volatility.resample(values,block)
+
+    def test_volatility_summary_and_calendar_checks(self):
+        records=volatility.evaluate(self.rows)
+        summary=volatility.diagnostics(records)
+        for s in summary:
+            self.assertEqual(len(s['yearly']),12)
+            self.assertAlmostEqual(sum(s['yearly'])/12,s['mae'])
+            self.assertAlmostEqual(s['mae']-summary[0]['mae'],s['gap'])
+            self.assertEqual(s['wins'],sum(abs(r[s['model']]-r['actual'])<abs(r['Last month']-r['actual']) for r in records))
+        self.assertEqual(summary[0]['ties'],144)
+        self.assertEqual(summary[2]['wins'],74)
+        with self.assertRaises(ValueError):
+            volatility.diagnostics(records[1:])
+        records[1]['through']=records[1]['month']
+        with self.assertRaises(ValueError):
+            volatility.diagnostics(records)

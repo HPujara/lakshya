@@ -14,7 +14,7 @@ def build():
     source = source.replace('href="app/mark.svg"', f'href="data:image/svg+xml;base64,{mark}"')
     source = source.replace('<link rel="stylesheet" href="app/style.css">', '<style>'+css+'</style>')
     hashes = []
-    for path in ['data/series.js', 'data/validation.js', 'app/engine.js', 'app/rules.js', 'app/projection.js', 'app/age.js', 'app/costs.js', 'app/edition.js', 'app/replay.js', 'app/history-ui.js', 'app/product-rules.js', 'app/products.js', 'app/product-ui.js', 'app/income.js', 'app/income-ui.js', 'app/ui.js']:
+    for path in ['data/series.js', 'data/validation.js', 'app/engine.js', 'app/rules.js', 'app/projection.js', 'app/age.js', 'app/costs.js', 'app/edition.js', 'app/replay.js', 'app/history-ui.js', 'app/product-rules.js', 'app/products.js', 'app/benefits.js', 'app/product-ui.js', 'app/income.js', 'app/income-ui.js', 'app/markets.js', 'app/markets-ui.js', 'app/household.js', 'app/study-ui.js', 'app/allocation.js', 'app/life.js', 'app/scenarios-ui.js', 'app/guide.js', 'app/review.js', 'app/review-ui.js', 'app/ui.js']:
         js = (ROOT / path).read_text(encoding='utf8')
         js = js.replace('href="docs/methods.md"', 'href="Lakshya/docs/methods.md"')
         if '</script' in js.lower():

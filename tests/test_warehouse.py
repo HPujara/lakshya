@@ -47,11 +47,11 @@ class WarehouseTests(unittest.TestCase):
     def test_join_and_feature_dates(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'check.sqlite'
-            self.assertEqual(w.write_database(path, self.rows, self.releases, w.source_files('local')), 228)
+            self.assertEqual(w.write_database(path, self.rows, self.releases, w.source_files('local'), w.cpi.read(w.LOCAL)), 228)
             with closing(sqlite3.connect(path)) as db:
                 self.assertEqual(db.execute('SELECT COUNT(*), COUNT(gilt_pct), COUNT(gold_pct) FROM market').fetchone(),
                                  (240, 216, 216))
                 self.assertEqual(db.execute('SELECT COUNT(*) FROM training WHERE cpi_released>through_date').fetchone()[0], 0)
-                self.assertEqual(db.execute('SELECT COUNT(*) FROM source_file').fetchone()[0], 11)
+                self.assertEqual(db.execute('SELECT COUNT(*) FROM source_file').fetchone()[0], 12)
                 self.assertEqual(db.execute('SELECT next_equity_pct FROM training ORDER BY forecast_month LIMIT 1').fetchone()[0],
                                  self.rows[12][3])

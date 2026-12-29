@@ -7,7 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 DB = Path(__file__).resolve().parents[1]/'data/local/research.sqlite'
-VIEWS = {'market': 'period', 'training': 'forecast_month', 'cpi_release': 'released', 'source_file': 'name'}
+VIEWS = {'cpi_monthly': 'period', 'market': 'period', 'training': 'forecast_month', 'cpi_release': 'released', 'source_file': 'name'}
 
 
 def main():

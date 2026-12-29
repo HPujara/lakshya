@@ -44,14 +44,14 @@
     }
     return rows;
   }
-  function paths(data,p,n=lab.paths){
+  function paths(data,p,n=lab.paths,seed=lab.seed){
     validate(p);
     const start=data.gold.start-data.start;
     const equity=data.monthly.slice(start),gold=data.gold.months,gilt=data.gilt.months;
     if(!Number.isInteger(n)||n<1||start<0||data.gilt.start!==data.gold.start||gilt.length!==gold.length||gold.length!==equity.length||gold.length<p.block||
       [...gold,...gilt,...equity].some(a=>a.length!==12||a.some(x=>!Number.isFinite(x)||x<=-100)))
       throw new Error('Check paired monthly histories.');
-    const rng=lab.random(lab.seed);
+    const rng=lab.random(seed);
     const sample=Array.from({length:n},()=>{
       const indices=new Uint16Array(60);
       for(let k=0;k<60;k+=p.block){
@@ -123,7 +123,7 @@
       end.push(total);
       if(trace){
         gains.push(total+spent-paid[years]);
-        accessible.push(total-(retirement[years].locked?retirement[years].amount:0));
+        accessible.push(retirement[years].locked?balance[0]+balance[1]+balance[2]+balance[3]:total);
         balance.forEach((v,j)=>assets[j].push(v));
       }
     }
@@ -133,12 +133,23 @@
       const pp=retirement[years];
       result.bands=values.map((a,y)=>({y,age:p.age+y,paid:paid[y],...percentile(a)}));
       result.gain=percentile(gains).mid;
+      // Preserve path order before sorting for the displayed median.
+      result.openings=accessible.map(cash=>({cash,annuity:0}));
       result.available=percentile(accessible).mid;
       result.ppf=pp;
       result.assets=assets.map((v,j)=>({...percentile(v),paid:byAsset[j]}));
       result.assets.push({low:pp.amount,mid:pp.amount,high:pp.amount,paid:pp.deposits});
     }
     return result;
+  }
+  function spendingAtRetirement(p,amount,today){
+    validate(p);
+    if(!Number.isSafeInteger(amount)||amount<1||amount>1e7||typeof today!=='boolean')
+      throw Error('Check the monthly spending amount and its price basis.');
+    const factor=lab.scale(p,p.end-p.age);
+    const nominal=today?Math.round(amount*factor):amount;
+    if(nominal>1e7)throw Error('The inflation-adjusted first monthly bill exceeds the ₹1 crore model limit. Check spending and By age inflation.');
+    return {entered:amount,today,nominal,current:today?amount:amount/factor,factor};
   }
   const monthlyKeys=Object.freeze(['eq','gold','gilt','cash','ppf']);
   function monthlyMix(p){
@@ -149,6 +160,6 @@
     const q={...p,...monthlyMix(pin)};
     return run(q,draws);
   }
-  const api={defaults,limits,validate,ppfSchedule,paths,run,rules,monthlyKeys,monthlyMix,compareMonthly};
+  const api={defaults,limits,validate,ppfSchedule,paths,run,rules,monthlyKeys,monthlyMix,compareMonthly,spendingAtRetirement};
   if(node)module.exports=api;else root.ByAge=api;
 })(globalThis);

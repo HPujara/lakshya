@@ -2,13 +2,13 @@
 <html lang="en-IN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:; img-src 'self' data: file:; connect-src 'none'; object-src 'none'; base-uri 'none'">
-<title>Lakshya · Personal finance in India</title>
+<title>Lakshya v3.0.0 · Personal finance in India</title>
 <link rel="stylesheet" href="app/style.css">
 <link rel="icon" href="app/mark.svg">
 </head><body>
 <header><div class="bar">
 <button class="brand" data-view="home" aria-label="Lakshya home">Lakshya<span>.</span></button>
-<nav aria-label="Views"><button data-view="home">Explore</button><button data-view="plan" aria-pressed="true">My goal</button><button data-view="age">By age</button><button data-view="stress">Stress tests</button><button data-view="compare">Compare</button><button data-view="family">Family</button><button data-view="products">Products</button><button data-view="costs">Prices &amp; tax</button><button data-view="evidence">Evidence</button></nav>
+<nav aria-label="Views"><button data-view="home">Explore</button><button data-view="plan" aria-pressed="true">My goal</button><button data-view="age">By age</button><button data-view="stress">Stress tests</button><button data-view="compare">Compare</button><button data-view="family">Family</button><button data-view="products">Products</button><button data-view="costs">Prices &amp; tax</button><button data-view="scenarios">Scenarios</button><button data-view="markets">Markets</button><button data-view="evidence">Evidence</button></nav>
 <div class="themes" aria-label="Reading mode"><button data-theme="light" aria-pressed="true">Light</button><button data-theme="dark" aria-pressed="false">Dark</button><button data-theme="paper" aria-pressed="false">Newspaper</button></div>
 </div></header><div id="exportSlot" hidden>
 <button id="export" class="export"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Export CSV</button>
@@ -21,6 +21,7 @@
 <h1>Your money,<br><em>over time.</em></h1>
 <p>What could you have at 60? How much would you need to save for college? Explore the numbers behind your plans.</p>
 <div class="heroActions"><button class="primary" data-view="age">Project my savings <span>↗</span></button><button class="quiet" data-view="plan">Plan for a goal →</button></div>
+<button class="text reviewLink" data-view="review">Compare two monthly mixes →</button>
 </div>
 <figure class="feature">
 <figcaption><span class="eyebrow">The cost of waiting</span><span class="mono">FIG. 01</span></figcaption>
@@ -31,9 +32,84 @@
 </figure>
 </section>
 <section class="directory">
-<div class="sectionLine"><h2>Explore the data</h2><span class="eyebrow">Twelve interactive tools</span></div>
+<div class="sectionLine"><h2>Explore the data</h2><span class="eyebrow">Fifteen interactive tools</span></div>
 <div class="indexGrid" id="stories"></div>
 </section>
+</main>
+<main id="reviewPage" hidden>
+<section class="schemeHead">
+<div class="between"><button class="text" data-view="age">← Edit By age</button><button class="export" id="reviewSave" disabled>Save report ↓</button></div>
+<div class="between schemeHeading"><h1 tabindex="-1" id="reviewTitle">Your savings in focus</h1></div>
+<p id="reviewIntro"></p>
+</section>
+<div id="reviewProblem" role="alert"></div>
+<div id="reviewBody" hidden>
+<div class="reviewGrid">
+<section>
+<h2>Try a monthly mix</h2>
+<p class="footnote">Start with your By age deposits. Change any amount in the trial to see the difference.</p>
+<form id="reviewForm" novalidate autocomplete="off">
+<div id="reviewFields"></div><div id="reviewError" role="alert"></div>
+<div class="reviewTotals" id="reviewTotals"></div>
+<div class="between"><button class="text" id="reviewReset" type="button">Match current ↺</button><button class="text" id="reviewPin" type="button">Use pinned mix</button></div>
+</form>
+<p class="footnote" id="reviewHint">The trial stays separate. Change shared settings in By age.</p>
+</section>
+<section id="reviewResult" aria-label="Savings comparison">
+<div id="reviewNumbers" aria-live="polite"></div>
+<div class="between reviewHead"><h2>Follow the balance</h2><div class="segment" role="group" aria-label="Price basis"><button id="futureView" aria-pressed="true">Future ₹</button><button id="todayView" aria-pressed="false">Today’s ₹</button></div></div>
+<div id="reviewChart"></div>
+<div class="between"><label for="reviewYear">Inspect age <output id="reviewAge" for="reviewYear"></output></label><input type="range" id="reviewYear" step="1"></div>
+<div id="reviewPoint" aria-live="polite"></div>
+</section>
+</div>
+<section id="reviewGuide" class="localGuide" hidden></section>
+<div id="reviewNotes"></div>
+</div>
+</main>
+<main id="scenarioPage" hidden>
+<section class="schemeHead">
+<div class="between"><div class="eyebrow">Simulation &nbsp; / &nbsp; India</div><button class="export" id="scenarioExport">Export CSV ↓</button></div>
+<div class="between schemeHeading"><h1>What changes the plan?</h1><button class="text" id="scenarioReset">Reset example ↺</button></div>
+<div class="segment" role="group" aria-label="Scenario tools" id="scenarioTabs"><button data-case="life">Life events</button><button data-case="allocation">Allocation</button><button data-case="stability">Stability</button></div>
+<p id="caseIntro"></p><button class="text caseJump" id="caseJump">See results ↓</button></section>
+<div id="caseLayout" class="schemeLayout">
+<form id="caseForm" class="schemeForm" novalidate></form>
+<section id="caseOutput" aria-live="polite"></section>
+</div>
+</main>
+<main id="marketPage" hidden>
+<section class="schemeHead">
+<div class="between"><div class="eyebrow">India &nbsp; / &nbsp; Historical returns</div><button class="export" id="marketExport">Export CSV ↓</button></div>
+<div class="between schemeHeading"><h1>Markets through time</h1><button id="marketReset" class="text">Reset example ↺</button></div>
+<p>Compare one investment across the same months. Change the mix to see how far it fell and how long it took to recover.</p>
+</section>
+<form id="marketInputs">
+<label class="field">First year<select name="from"></select></label>
+<label class="field">Last year<select name="to"></select></label>
+<label class="field">Equity (%)<input class="entry" name="equity" type="number" min="0" max="100" required></label>
+<label class="field">Gold ETF (%)<input class="entry" name="gold" type="number" min="0" max="100" required></label>
+<div class="field">Gilt fund<output id="marketGilt" class="entry"></output></div>
+<label class="field"><span id="referenceLabel">Reference (%/yr)</span><input class="entry" name="rate" type="number" min="0" max="20" step=".01" required></label>
+<label class="field">Rolling period<select name="years"></select></label>
+</form>
+<div class="priceSwitch"><div id="priceBasis" class="segment" role="group" aria-label="Return basis"><button data-basis="nominal" aria-pressed="true">Nominal</button><button data-basis="real" aria-pressed="false">After inflation</button></div>
+<span id="basisHint" class="footnote"></span></div>
+<div id="marketError" role="alert"></div>
+<div id="marketResults">
+<section class="marketFigure">
+<div class="between"><h2 id="marketTitle"></h2>
+<div class="segment" id="marketModes" role="group" aria-label="Chart measure"><button data-chart="value">Growth</button><button data-chart="draw">Drawdown</button><button data-chart="rolling">Rolling returns</button></div></div>
+<div id="marketBrief" aria-live="polite"></div>
+<div class="marketVisual">
+<div class="marketTrack"><svg id="marketPlot" role="img" aria-labelledby="marketTitle marketBrief"></svg>
+<input id="marketMonth" type="range" min="0" aria-label="Inspect a historical month" step="1"></div>
+<div class="marketRead"><div class="eyebrow" id="marketDate"></div><div id="marketValues"></div><button class="text" id="marketWorst">Jump to deepest fall →</button></div>
+</div>
+<p class="footnote">Drag the slider or use the arrow keys to inspect a month. All figures are historical, before tax and trading costs.</p>
+</section>
+<div id="marketTables"></div>
+</div>
 </main>
 <main id="schemePage" hidden>
 <section class="schemeHead">
@@ -50,7 +126,8 @@
 <main id="costsPage" hidden>
 <div class="articleHead"><div class="eyebrow">Purchasing power &nbsp; / &nbsp; Capital gains</div>
 <h1>What do you get to <em>keep?</em></h1>
-<p>Measure the effect of rising prices on your money, then explore the tax on a single equity fund sale.</p></div>
+<p>Explore purchasing power, investment sales, retirement withdrawals and annual deductions.</p>
+<div class="costLinks" role="group" aria-label="Jump to a calculation"><button class="text" data-chapter="prices">01 Prices</button><button class="text" data-chapter="tax">02 Fund sales</button><button class="text" data-chapter="withdrawal">03 Withdrawals</button><button class="text" data-chapter="deduction">04 Deductions</button></div></div>
 <article class="featureArticle" id="prices">
 <div class="chapter"><div class="eyebrow">01 &nbsp; / &nbsp; Prices</div><h2>What would the same basket cost?</h2>
 <p>Compare a December budget with a basket at December 2025 prices. Each year uses the first published all-India combined CPI inflation rate for December.</p>
@@ -63,18 +140,45 @@
 </div>
 </article>
 <article class="featureArticle" id="tax">
-<div class="chapter"><div class="eyebrow">02 &nbsp; / &nbsp; Equity funds</div><h2>What happens when you sell?</h2>
-<p>Model a full redemption of one qualifying Indian equity-oriented fund. Each purchase has its own holding period. NAV means price per unit.</p>
+<div class="chapter"><div class="eyebrow">02 &nbsp; / &nbsp; Selling an investment</div><h2>How much can you take home?</h2>
+<p>Choose one holding in one demat account. The oldest purchases sell first. Each holding starts with its own example and keeps your edits until you close or reload the page.</p>
+<label class="field">Holding<select id="saleFund"><option value="equity">Equity-oriented fund</option><option value="debt">Specified debt fund</option><option value="gold">Listed gold ETF</option></select></label>
+<p id="fundRule" class="footnote"></p>
+<label class="field">How much to sell<select id="saleMode"><option value="all">Sell everything</option><option value="net">I need cash after tax</option><option value="gross">Set a gross sale amount</option></select></label>
+<label class="field" hidden><span id="targetLabel">Cash needed after tax</span><div class="entry"><span>₹</span><input id="saleTarget" type="number" min="0.01" max="1000000000000" step="0.01" value="400000" required disabled></div></label>
 <label class="field">Sale date<input id="sellDate" class="entry" type="date" value="2026-12-28" min="2026-04-01" max="2027-03-31" required></label>
-<label class="field">Sale NAV per unit<div class="entry"><span>₹</span><input id="sellNAV" type="number" value="150" step="any" min="0.0001" max="10000000" required></div></label>
+<label class="field">Sale price per unit<div class="entry"><span>₹</span><input id="sellNAV" type="number" value="150" step="any" min="0.0001" max="10000000" required></div></label>
 <label class="field">Long-term threshold already used<div class="entry"><span>₹</span><input id="used" type="number" value="0" min="0" max="125000" step="any" required></div></label>
-<p class="footnote">For an illustrative resident individual with no unused basic exemption, no surcharge, no rebate and no other losses. Assumes the required securities transaction tax conditions are met. Tax year 2026–27 only.</p>
+<label class="field" hidden>Marginal rate before cess<div class="entry"><input id="saleRate" type="number" min="0" max="30" step=".01" value="20" required disabled><span>%</span></div></label>
+<p class="footnote">Tax year 2026–27 · Resident individual. Assumes no unused basic exemption, rebate, surcharge or outside losses. This estimate excludes fees and transaction levies.</p>
 </div>
 <div class="reading"><div class="between"><h3>Purchase history</h3><button id="addLot" class="text">+ Add purchase</button></div>
 <div id="lots"></div>
 <div id="taxResult" aria-live="polite"></div>
 <details><summary>Calculation rules and exclusions</summary><div class="prose" id="taxNotes"></div></details>
 <div class="between articleActions"><button class="text" id="resetLots">Reset example</button><button class="sub" id="saveLots">Export sale CSV ↓</button></div></div></article>
+<article class="featureArticle" id="withdrawal">
+<form class="chapter"><div class="eyebrow">03 &nbsp; / &nbsp; Retirement withdrawals</div><h2>What reaches your bank?</h2>
+<label class="field">Account<select name="kind"><option value="nps">All Citizen NPS Tier I</option><option value="epf">Recognised EPF</option><option value="ppf">PPF at maturity</option></select></label>
+<label class="field">Payment date<input class="entry" type="date" name="date" value="2026-12-28" min="2026-04-01" max="2027-03-31" required></label>
+<label class="field">Balance at exit<div class="entry"><span>₹</span><input type="number" required name="balance" value="2000000" min="1" max="1000000000" step="1"></div></label>
+<label class="field">Marginal rate before cess<div class="entry"><input type="number" required name="rate" value="20" min="0" max="30" step=".01"><span>%</span></div></label>
+<label class="field" hidden>Completed years of continuous service<input class="entry" type="number" name="service" value="10" min="0" max="65" required disabled></label>
+<p class="footnote">Tax year 2026–27 only. Use a balance at an eligible exit. The examples assume a resident individual with no surcharge, unused basic exemption or rebate.</p></form>
+<div class="reading"><div id="exitResult" aria-live="polite"></div>
+<details><summary>Eligibility and sources</summary><div id="exitNotes" class="prose"></div></details>
+<div class="between articleActions"><button class="text">Reset example</button><button class="sub">Export withdrawal CSV ↓</button></div></div></article>
+<article class="featureArticle" id="deduction">
+<form class="chapter"><div class="eyebrow">04 &nbsp; / &nbsp; Annual contributions</div><h2>What can you deduct?</h2>
+<label class="field">Salaried employee<select name="sector"><option value="private">Other employer</option><option value="government">Central or state government</option></select></label>
+<label class="field">Annual qualifying salary<div class="entry"><span>₹</span><input type="number" required name="salary" value="1000000" min="1" max="1000000000" step="1"></div></label>
+<label class="field">Eligible section 123 payments outside NPS<div class="entry"><span>₹</span><input type="number" required name="other" value="120000" min="0" max="1000000000" step="1"></div></label>
+<label class="field">Your own NPS Tier I contribution<div class="entry"><span>₹</span><input type="number" required name="own" value="90000" min="0" max="1000000000" step="1"></div></label>
+<label class="field">Employer NPS contribution<div class="entry"><span>₹</span><input type="number" required name="employer" value="140000" min="0" max="1000000000" step="1"></div></label>
+<p class="footnote">Use totals for 2026–27. Include eligible employee EPF and PPF payments under section 123. Exclude employer payments and NPS from that field.</p></form>
+<div class="reading"><div id="deductionResult" aria-live="polite"></div>
+<details><summary>Limits and sources</summary><div id="deductionNotes" class="prose"></div></details>
+<div class="between articleActions"><button class="text">Reset example</button><button class="sub">Export deductions CSV ↓</button></div></div></article>
 </main>
 <main id="planner">
 <section class="top"><div><div class="eyebrow" id="kicker">Personal goal planner</div>
@@ -119,12 +223,31 @@
 <label class="field">Years to second goal<div class="entry"><input id="otherYears" type="number" min="1" max="40" value="8" required></div></label>
 <div class="allocation"><div class="between"><label for="split">Share for first goal</label><strong id="splitLabel"></strong></div>
 <input id="split" type="range" min="0" max="100" step="1" value="70"></div>
+<details id="cashInputs"><summary>Monthly income, expenses &amp; loan</summary>
+<p class="footnote">Enter living costs before EMIs and dependant costs. Exclude goal balances and any linked deposit from opening cash. Month 1 is the first budget month.</p>
+<div class="cashFields"><label class="field">First month<input class="entry" id="budget-start" type="month"  required></label>
+<label class="field">Take-home pay / month<input class="entry" id="budget-pay" type="number" min="0" step="1" required></label>
+<label class="field">Yearly pay rise (%)<input class="entry" id="budget-raise" type="number" min="0" step=".01" required></label>
+<label class="field">Living costs / month<input class="entry" id="budget-spend" type="number" min="0" step="1" required></label>
+<label class="field">Yearly cost rise (%)<input class="entry" id="budget-rise" type="number" min="0" step=".01" required></label>
+<label class="field">Dependants<input class="entry" id="budget-people" type="number" min="0" step="1" required></label>
+<label class="field">Monthly cost each<input class="entry" id="budget-perHead" type="number" min="0" step="1" required></label>
+<label class="field">Outstanding loan<input class="entry" id="budget-loan" type="number" min="0" step="1" required></label>
+<label class="field">Loan rate (%)<input class="entry" id="budget-apr" type="number" min="0" step=".01" required></label>
+<label class="field">Months remaining<input class="entry" id="budget-months" type="number" min="0" step="1" required></label>
+<label class="field">Opening cash<input class="entry" id="budget-cash" type="number" min="0" step="1" required></label>
+<label class="field">Reserve in months<input class="entry" id="budget-reserve" type="number" min="0" step="1" required></label>
+<label class="field">First month off<input class="entry" id="budget-loss" type="number" min="0" step="1" required></label>
+<label class="field">Months without pay<input class="entry" id="budget-off" type="number" min="0" step="1" required></label></div>
+<label class="field"><input type="checkbox" id="linkFD"> Include my existing reinvested deposit</label>
+<p class="footnote">Includes scheduled withdrawals and remaining maturity cash once, before tax. Exclude these amounts from pay.</p>
+<button type="button" class="text" data-view="deposit">Edit fixed deposit ↗</button></details>
 </section>
 <div id="results" aria-live="polite" aria-atomic="true"></div>
 <div id="body"></div>
 </section>
 </div>
 </main>
-<footer><button class="brand" data-view="home">Lakshya<span>.</span></button><span>Independent research &nbsp; / &nbsp; India &nbsp; / &nbsp; Inputs stay on this device</span><button class="text" data-view="evidence">Methods &amp; limitations ↗</button></footer>
-<script src="data/series.js"></script><script src="data/validation.js"></script><script src="app/engine.js"></script><script src="app/rules.js"></script><script src="app/projection.js"></script><script src="app/age.js"></script><script src="app/costs.js"></script><script src="app/edition.js"></script><script src="app/replay.js"></script><script src="app/history-ui.js"></script><script src="app/product-rules.js"></script><script src="app/products.js"></script><script src="app/product-ui.js"></script><script src="app/income.js"></script><script src="app/income-ui.js"></script><script src="app/ui.js"></script>
+<footer><button class="brand" data-view="home">Lakshya<span>.</span></button><span>Lakshya v3.0.0 &nbsp; / &nbsp; India &nbsp; / &nbsp; Inputs stay on this device</span><button class="text" data-view="evidence">Methods &amp; limitations ↗</button></footer>
+<script src="data/series.js"></script><script src="data/validation.js"></script><script src="app/engine.js"></script><script src="app/rules.js"></script><script src="app/projection.js"></script><script src="app/age.js"></script><script src="app/costs.js"></script><script src="app/edition.js"></script><script src="app/replay.js"></script><script src="app/history-ui.js"></script><script src="app/product-rules.js"></script><script src="app/products.js"></script><script src="app/benefits.js"></script><script src="app/product-ui.js"></script><script src="app/income.js"></script><script src="app/income-ui.js"></script><script src="app/markets.js"></script><script src="app/markets-ui.js"></script><script src="app/household.js"></script><script src="app/study-ui.js"></script><script src="app/allocation.js"></script><script src="app/life.js"></script><script src="app/scenarios-ui.js"></script><script src="app/guide.js"></script><script src="app/review.js"></script><script src="app/review-ui.js"></script><script src="app/ui.js"></script>
 </body></html>

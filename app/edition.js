@@ -48,11 +48,15 @@ function inkChart(kind){
   const path=values=>values.map((v,i)=>(i?'L':'M')+(i*340/(values.length-1))+' '+(99-v*90)).join(' ');
   for(let i=0;i<4;i++)svg+=line('M0 '+(9+i*30)+'H340','var(--line)',1);
   const steps=Array.from({length:31},(_,i)=>i/30);
-  if(kind==='plan'||kind==='age'){
+  if(kind==='plan'||kind==='age'||kind==='scenarios'||kind==='review'){
     const vals=steps.map(t=>.02+.9*t**2.4);
     const median=path(vals);
     svg+='<path d="'+median+'L340 100H0Z" fill="var(--soft)"/>'+line(median);
     svg+=line(path(steps.map(t=>kind==='plan'?.35+t*.36:t*.32)),'var(--ink)',1.7);
+  }else if(kind==='markets'&&data?.gold?.months){
+    const history=Markets.compare(data,Markets.defaults);
+    const top=Math.max(...history.series.flatMap(s=>s.value));
+    for(const [i,color] of [[1,'var(--ink)'],[2,'var(--gold)'],[0,'var(--accent)']])svg+=line(path(history.series[i].value.map(v=>v/top)),color,i?1:2.3);
   }else if(kind==='stress'){
     svg+=line(path([.14,.19,.23,.27,.21,.35,.32,.45,.55,.49,.58,.61,.77,.84,.16,.22,.31,.29,.43,.51,.55,.7]));
   }else if(kind==='family'||kind==='compare'){
@@ -80,6 +84,7 @@ function buildStories(){
   const stories=[
     ['plan','Goal planning','Can you reach your target?','Compare a future cost with 4,000 possible savings paths.'],
     ['age','Wealth by age','How much could you have at 60?','Combine investments and see what your balance could buy.'],
+    ['review','Savings dashboard','What changes with another mix?','Follow two monthly budgets through time and download a comparison.'],
     ['stress','Stress tests','What if 2008 happened again?','Replay three market years, explore starting dates or test a pause in income.'],
     ['compare','Portfolio comparison','What changes with the mix?','Compare equity, fixed growth and a gilt fund on the same market history.'],
     ['family','Family budget','Two goals, one monthly budget','Split the money between two goals and test both deadlines.'],
@@ -88,8 +93,10 @@ function buildStories(){
     ['retire','Retirement income','How long could your savings last?','Test monthly spending and pension income against 4,000 market paths.'],
     ['epf','Workplace savings','Where do EPF credits take you?','Project passbook credits and compare the effect of an extra contribution.'],
     ['deposit','Fixed deposits','Take the interest or reinvest it?','Compare quarterly income and compounding across renewal dates.'],
-    ['costs','Prices & tax','What do you get to keep?','Explore a decade of inflation and the tax on an equity fund sale.'],
-    ['evidence','Research notes','Can you trust the range?','Check the model against later outcomes and inspect its sources.']
+    ['costs','Prices & tax','What do you get to keep?','See how inflation changes purchasing power and how much to sell for a cash target.'],
+    ['evidence','Research notes','Can you trust the range?','Check the model against later outcomes and inspect its sources.'],
+    ['scenarios','Scenarios','What if you retire earlier?','See how purchases, income changes and asset allocation affect your household.'],
+    ['markets','Market history','How did different investments recover?','Compare actual monthly returns, losses and recovery times for equity, gold, gilts and a mix you choose.']
   ];
   $('stories').innerHTML=stories.map(([key,label,heading,desc],i)=>'<button class="story" data-view="'+key+'"><span class="eyebrow">'+String(i+1).padStart(2,'0')+' &nbsp; / &nbsp; '+label+'</span>'+inkChart(key)+'<strong>'+heading+'</strong><span class="desc">'+desc+'</span><span class="read">Explore <b>↗</b></span></button>').join('');
 }
@@ -100,19 +107,25 @@ function setTheme(theme){
   try{localStorage.setItem('lakshya-reading',theme);}catch{}
 }
 function displayPage(){
+  $('reviewPage').hidden=view!=='review';
+  if(view==='review')ReviewPage.open();
   $('front').hidden=view!=='home';
   $('costsPage').hidden=view!=='costs';
   const products=['products','child','retire','epf','deposit'].includes(view);
   $('schemePage').hidden=!products;
-  $('planner').hidden=view==='home'||view==='costs'||products;
+  $('scenarioPage').hidden=view!=='scenarios';
+  if(view==='scenarios')ScenarioPage.open();
+  $('marketPage').hidden=view!=='markets';
+  $('planner').hidden=view==='review'||view==='scenarios'||view==='home'||view==='costs'||products||view==='markets';
+  if(view==='markets')showMarkets();
   if(products)openProducts();
-  document.querySelectorAll('nav button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===(products?'products':view)));
+  document.querySelectorAll('nav button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===(products?'products':view==='review'?'age':view)));
   if(view==='costs'){renderPrices();renderTax();}
   return $('planner').hidden;
 }
 function route(){
   const dest=location.hash.slice(1);
-  return ['home','plan','age','stress','compare','family','evidence','costs','products','child','retire','epf','deposit'].includes(dest)?dest:'home';
+  return ['home','plan','age','stress','compare','family','evidence','costs','products','child','retire','epf','deposit','markets','scenarios','review'].includes(dest)?dest:'home';
 }
 function renderPrices(){
   const start=Number($('priceStart').value),budget=Number($('priceBudget').value);
@@ -131,32 +144,54 @@ function addLot(bought='',amount='',nav=''){
   row.className='lot';
   row.innerHTML='<label class="field">Purchased<input type="date" class="entry" required value="'+bought+'" min="2018-02-01" max="2027-03-31"></label>'+
   '<label class="field">Cost (₹)<input type="number" required step="any" min="0.01" max="1000000000" class="entry" value="'+amount+'"></label>'+
-  '<label class="field">NAV (₹)<input type="number" required step="any" min="0.0001" max="10000000" class="entry" value="'+nav+'"></label>'+
+  '<label class="field">Price (₹)<input type="number" required step="any" min="0.0001" max="10000000" class="entry" value="'+nav+'"></label>'+
   '<button type="button" aria-label="Remove purchase" class="remove">×</button>';
   row.querySelector('button').onclick=()=>{row.remove();renderTax();};
   $('lots').append(row);
   if(!bought)row.querySelector('input').focus();
 }
+const fundRules={
+  equity:'Qualifying equity fund with STT conditions met. Over 12 months counts as long term. Short gains use 20%. Only this holding type gets the annual long-term threshold.',
+  debt:'Unlisted specified debt fund. Purchases from 1 April 2023 count as short term regardless of age. Earlier purchases are long term in this sale window. Enter your rate on short gains.',
+  gold:'Indian exchange-listed gold ETF outside the specified fund rules. Over 12 months counts as long term. Enter your rate on short gains. Buy and sell whole units only.'
+};
 function resetSale(){
   $('lots').replaceChildren();
-  for(const id of ['sellDate','sellNAV','used'])$(id).value=$(id).defaultValue;
-  addLot('2023-04-10',300000,90);addLot('2026-04-10',100000,125);renderTax();
+  for(const id of ['sellDate','sellNAV','used','saleTarget','saleRate'])$(id).value=$(id).defaultValue;
+  $('saleMode').value='all';
+  const fund=$('saleFund').value;
+  addLot(fund==='debt'?'2023-03-31':'2023-04-10',300000,fund==='gold'?100:90);
+  addLot('2026-04-10',100000,125);renderTax();
 }
 function renderTax(){
   $('saveLots').disabled=true;
-  const panel=$('taxResult');
+  const panel=$('taxResult'),fund=$('saleFund').value,mode=$('saleMode').value;
+  $('fundRule').textContent=fundRules[fund];
+  $('targetLabel').textContent=mode==='net'?'Cash needed after tax':'Gross sale amount';
+  for(const [id,hide] of [['used',fund!=='equity'],['saleRate',fund==='equity'],['saleTarget',mode==='all']]){
+    $(id).disabled=hide;$(id).closest('label').hidden=hide;
+  }
   try{
-    if($('tax').querySelector('input:invalid'))throw Error('Check the dates, amount, NAV and threshold. Sales must fall in tax year 2026–27.');
+    if($('tax').querySelector('input:invalid'))throw Error('Check the highlighted fields. Use positive amounts and prices, a rate from 0 to 30% and a sale in tax year 2026–27.');
     const lots=Array.from($('lots').children,row=>{
       const [d,c,n]=row.querySelectorAll('input');return {bought:d.value,amount:Number(c.value),nav:Number(n.value)};
     });
-    sale=LakshyaCosts.redeem(lots,$('sellDate').value,Number($('sellNAV').value),Number($('used').value));
+    sale=LakshyaCosts.redeem(lots,$('sellDate').value,Number($('sellNAV').value),fund==='equity'?Number($('used').value):0,
+      {fund,mode,target:Number($('saleTarget').value),rate:Number($('saleRate').value)});
     const z=sale;
     const signed=x=>x<0?'−'+rs(-x):rs(x);
-    panel.innerHTML='<div class="taxTotal"><div><div class="eyebrow">Illustrative tax</div><div class="headlineNumber">'+rs(z.tax)+'</div></div><div>Balance after this tax<b>'+rs(z.net)+'</b></div></div>'+
-      '<p>'+rs(z.proceeds)+' sale proceeds on '+rs(z.cost)+' invested. '+(z.short<0?'Short-term losses reduce positive long-term gains first. ':'')+(z.long<0?'Long-term losses cannot reduce short-term gains.':'')+'</p>'+
-      table(['Holding period','Gain / loss','Taxable gain','Base tax'],[['Up to 12 months',signed(z.short),rs(z.taxableShort),rs(z.shortTax)],['Over 12 months',signed(z.long),rs(z.taxableLong),rs(z.longTax)]])+
-      '<p class="footnote">Long-term relief applied '+rs(z.relief)+' · Health and education cess '+rs(z.cess)+'. Figures rounded for display. Assumes no surcharge, including where high income could trigger it. No fees or transaction levies are deducted.</p>';
+    const exact=x=>x.toLocaleString('en-IN',{style:'currency',currency:'INR'});
+    const units=x=>x.toLocaleString('en-IN',{maximumFractionDigits:6});
+    const rounding=fund==='gold'&&mode!=='all'?(mode==='gross'?' Rounded down to whole units.':' Whole units leave '+exact(Math.max(0,z.net-z.target))+' above your cash target.'):'';
+    panel.innerHTML='<div class="taxTotal"><div><div class="eyebrow">Illustrative tax</div><div class="headlineNumber">'+exact(z.tax)+'</div></div><div>Cash after estimated tax<b>'+exact(z.net)+'</b></div></div>'+
+      '<p>Sell '+units(z.unitsSold)+' units for <b>'+exact(z.proceeds)+'</b>. Their original cost was '+rs(z.cost)+'.'+rounding+'</p>'+
+      (z.remainingUnits>0?'<p>You keep '+units(z.remainingUnits)+' units worth '+exact(z.remainingValue)+' at this price. Their original cost was '+rs(z.remainingCost)+'.</p>':'')+
+      '<h3>Oldest purchases first</h3>'+
+      table(['Purchase','Units sold','Units left','Cost sold','Gain / loss'],z.rows.map(r=>[r.bought,units(r.taken),units(r.remaining),rs(r.basis),r.taken?signed(r.gain)+' · '+r.period:'—']))+
+      '<h3>How the tax adds up</h3>'+
+      table(['Term & rate','Gain / loss','Taxable gain','Base tax'],[['Short · '+Number((z.shortRate*100).toFixed(2))+'%',signed(z.short),rs(z.taxableShort),exact(z.shortTax)],['Long · 12.5%',signed(z.long),rs(z.taxableLong),exact(z.longTax)]])+
+      '<p class="footnote">'+(z.offset?'Short loss used against long gains '+rs(z.offset)+'. ':'')+(z.long<0?'Long losses cannot reduce short gains. ':'')+
+      (fund==='equity'?'Annual threshold applied '+rs(z.relief)+' · ':'')+'Health and education cess '+exact(z.cess)+'. Displayed amounts and units are rounded. The estimate sets aside tax separately from sale proceeds.</p>';
     $('saveLots').disabled=false;
   }catch(e){sale=null;panel.textContent=e.message;}
 }
@@ -168,19 +203,100 @@ function initEdition(){
   document.querySelectorAll('[data-start]').forEach(el=>el.onclick=()=>feature(Number(el.dataset.start)));
   $('priceStart').innerHTML=Array.from({length:10},(_,i)=>'<option>'+(2015+i)+'</option>').join('');
   $('prices').oninput=renderPrices;
-  $('tax').oninput=renderTax;
+  // Keep each holding's input nodes in memory. Invalid drafts must survive a switch too.
+  const drafts=new Map(),terms=['sellDate','sellNAV','saleMode','saleTarget','saleRate','used'];
+  let currentFund=$('saleFund').value;
+  $('tax').oninput=event=>{
+    if(event.target!==$('saleFund'))return renderTax();
+    drafts.set(currentFund,{rows:Array.from($('lots').children),values:terms.map(id=>$(id).value)});
+    currentFund=$('saleFund').value;
+    const draft=drafts.get(currentFund);
+    if(!draft)return resetSale();
+    $('lots').replaceChildren(...draft.rows);
+    terms.forEach((id,i)=>$(id).value=draft.values[i]);
+    renderTax();
+  };
   $('addLot').onclick=()=>{addLot();renderTax();};
   $('resetLots').onclick=resetSale;
   const rule=LakshyaCosts.rules;
-  $('taxNotes').innerHTML='<p>For qualifying equity-oriented funds, the model applies 20% to short-term gains and 12.5% to long-term gains above the remaining ₹1.25 lakh annual threshold. It includes 4% cess on base tax. Same-year short-term losses can offset long-term gains. Long-term losses are kept out of the short-term result.</p>'+
-    '<p>The calculation assumes all units are sold, every purchase was made on or after 1 February 2018 and cost equals the entered amount. It omits grandfathering, unused basic exemption, rebates, surcharge, other transactions, carried losses, brokerage, exit loads and STT charges. It is a simplified scenario, not a tax filing calculation.</p>'+
-    '<p><a href="'+rule.law+'" target="_blank" rel="noopener noreferrer">Income-tax Act, 2025, sections 2(101), 108, 196 and 198 ↗</a> · <a href="'+rule.finance+'" target="_blank" rel="noopener noreferrer">Finance Act, 2026 ↗</a></p>';
+  $('taxNotes').innerHTML='<p>Use one fund in one account. Divide each purchase cost by the unit price to get units. Enter same-day purchases in execution order. Mutual fund units are modelled continuously. A cash target finds the smallest gross sale in paise or whole ETF units that covers the target. Actual execution prices, unit precision and minimum redemptions can differ.</p>'+
+    '<p>Check the scheme classification for the sale year. The specified debt example assumes more than 65% in debt and money market instruments, or a qualifying fund of funds investing at least 65% in such funds, measured by annual averages of daily closing figures.</p>'+
+    '<p>Within this sale, short losses can reduce long gains. Long losses cannot reduce short gains. Long gains use 12.5% without indexation after any applicable equity threshold. Enter how much of the annual ₹1,25,000 threshold you already used across qualifying holdings. Cess adds 4% to base tax.</p>'+
+    '<p>Purchases start on 1 February 2018. This illustration omits grandfathering, other transactions, carried losses, brokerage, exit loads and STT charges. Do not use it to file a return.</p>'+
+    '<p><a href="'+rule.law+'" target="_blank" rel="noopener noreferrer">Income-tax Act, 2025, sections 2(101), 67, 76, 108 and 196–198 ↗</a> · <a href="'+rule.finance+'" target="_blank" rel="noopener noreferrer">Finance Act, 2026 ↗</a></p>';
   $('saveLots').onclick=()=>{
     if(!sale)return;
-    saveCSV([['Illustrative equity redemption','2026-27'],['Sale date',$('sellDate').value],['Sale NAV',Number($('sellNAV').value)],['Threshold used',Number($('used').value)],
-      ['Purchased','Cost INR','Purchase NAV','Term','Sale INR','Gain INR'],...sale.rows.map(r=>[r.bought,r.amount,r.nav,r.period,r.value,r.gain]),
-      ...Object.entries(sale).filter(([k])=>k!=='rows'),['Excludes surcharge and fees']],'lakshya-sale.csv');
+    saveCSV([['Illustrative fund sale','2026-27'],['Order','FIFO'],['Cess rate',rule.cess],
+      ['Purchase number','Purchased','Cost INR','Unit price','Term','Units held initially','Units sold','Units left','Cost sold INR','Sale INR','Gain INR'],
+      ...sale.rows.map(r=>[r.lot,r.bought,r.amount,r.nav,r.period,r.units,r.taken,r.remaining,r.basis,r.value,r.gain]),
+      ...Object.entries(sale).filter(([k])=>k!=='rows'),['Rates as fractions. Excludes surcharge and fees']],'lakshya-sale.csv');
   };
   resetSale();
+  initBenefits();
+  for(const button of document.querySelectorAll('[data-chapter]')){
+    button.onclick=()=>{
+      const article=$(button.dataset.chapter);
+      article.querySelector('select,input').focus({preventScroll:true});
+      article.scrollIntoView({block:'start'});
+    };
+  }
   window.addEventListener('hashchange',()=>{if(view!==route())switchTo(route(),false);});
+}
+
+function initBenefits(){
+  const {limits,withdrawal,deductions}=LakshyaBenefits;
+  const {law,finance}=LakshyaCosts.rules;
+  const configure=(id,output,compute,describe)=>{
+    const section=$(id),form=section.querySelector('form');
+    const [reset,save]=section.querySelectorAll('button');
+    function update(){
+      save.disabled=true;save.onclick=null;
+      const controls=Array.from(form.elements);
+      if(id==='withdrawal'){
+        for(const [name,kind] of [['rate','nps'],['service','epf']]){
+          const field=form.elements[name];
+          field.disabled=form.elements.kind.value!==kind;
+          field.closest('label').hidden=field.disabled;
+        }
+      }
+      try{
+        const active=controls.filter(el=>!el.disabled);
+        const invalid=active.find(el=>!el.validity.valid);
+        if(invalid)throw Error(invalid.type==='date'?'Use a date in tax year 2026–27.':'Check '+invalid.closest('label').firstChild.textContent.toLowerCase()+' ('+invalid.min+'–'+invalid.max+').');
+        const p=Object.fromEntries(active.map(el=>[el.name,el.type==='number'?el.valueAsNumber:el.value]));
+        const z=compute(p);
+        $(output).innerHTML=describe(p,z);
+        save.onclick=()=>saveCSV([['Lakshya',id,'INR','2026-27'],...Object.entries(p),...Object.entries(z),
+          [id==='withdrawal'?'Qualifying exit only. Future pension income excluded':'Deduction limits only. Sufficient qualifying income assumed']],'lakshya-'+id+'.csv');
+        save.disabled=false;
+      }catch(error){$(output).textContent=error.message;}
+    }
+    form.onsubmit=event=>event.preventDefault();
+    form.oninput=update;reset.onclick=()=>{form.reset();update();};update();
+  };
+  const notes={
+    nps:'All Citizen Tier I, joining at 30 and closing at 60. This example takes the highest immediate cash option and buys an annuity with the balance in the same tax year. It assumes deductible contributions and fully taxable excess cash. Future pension payments are outside this calculation.',
+    epf:'Final settlement of a recognised fund after at least five continuous years. Count earlier employment only when the recognised fund balance transferred. This example assumes any taxable interest or employer benefits have already been accounted for.',
+    ppf:'An eligible mature PPF account within scheme contribution limits. No annuity is required. Early closure and partial withdrawals are outside this example.'
+  };
+  configure('withdrawal','exitResult',withdrawal,(p,z)=>
+    '<div class="eyebrow">Cash after estimated tax</div><div class="headlineNumber">'+rs(z.net)+'</div>'+
+    '<p>'+notes[p.kind]+'</p>'+
+    table(['Where the balance goes','Amount'],[['Lump sum before tax',rs(z.cash)],['Annuity purchase',rs(z.annuity)],
+      ['Exempt part of lump sum',rs(z.exempt)],['Taxable part',rs(z.taxable)],['Base tax',rs(z.baseTax)],['Cess',rs(z.cess)]])+
+    (p.kind==='nps'?'<p class="footnote">This assumes full cash through ₹8 lakh and 80% cash above it. The exemption is capped at 60% of the original balance. Other exit choices can change both immediate cash and tax.</p>':''));
+  $('exitNotes').innerHTML='<p>The EPF service test covers the ordinary five-year case. Shorter periods can qualify under other conditions. Interest on excess contributions since April 2021 may be taxable annually. Check the fund statement separately.</p>'+
+    '<p>'+official(law+'#page=595','Income-tax Act, Schedule II, items 3–6')+' · '+official(law+'#page=663','Schedule XI, Part A, paragraph 8')+' · '+
+    official(law+'#page=186','Section 124')+' · '+official(limits.regulations,'PFRDA exit choices, page 31')+' · '+official(finance,'Cess')+'</p>';
+  configure('deduction','deductionResult',deductions,(p,z)=>
+    '<h3>Deduction limits for your contributions</h3><p>These amounts reduce eligible income. The tax you save depends on your full income and the regime you use.</p>'+
+    table(['Eligible amount','Old regime','New regime'],[
+      ['Other section 123 payments',rs(z.sharedOther),rs(0)],['NPS inside section 123',rs(z.sharedNps),rs(0)],
+      ['Additional personal NPS',rs(z.extra),rs(0)],['Employer NPS',rs(z.oldEmployer),rs(z.newEmployer)],
+      ['Total deduction ceiling',rs(z.oldTotal),rs(z.newTotal)]])+
+    '<p>Under the old regime, '+rs(z.oldUnused)+' remains in the shared limit. Of your own NPS contribution, '+rs(z.oldUnclaimed)+' falls outside these deductions.</p>'+
+    '<p class="footnote">Assumes sufficient eligible income and no other claims. This comparison cannot determine which regime gives you a lower tax bill.</p>');
+  $('deductionNotes').innerHTML='<p>Use qualifying salary including eligible dearness allowance. Exclude other allowances and perks. Assume an ordinary salaried NPS subscriber with no Vatsalya or UPS claims.</p>'+
+    '<p>Under the old regime, the first ₹50,000 of personal NPS contributions uses the separate limit. The remainder can use up to 10% of salary within the ₹1,50,000 shared limit. Employer contributions have a separate ceiling of 10% for other employers or 14% for central and state governments. In the new regime, only employer NPS is included here, capped at 14%.</p>'+
+    '<p>'+official(law+'#page=185','Sections 123 and 124')+' · '+official(law+'#page=265','Section 202')+' · '+official(law+'#page=676','Schedule XV, paragraph 1(y)')+'</p>';
 }

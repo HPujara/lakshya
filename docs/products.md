@@ -30,6 +30,8 @@ Rules were reviewed on 28 December 2026 and are held constant for illustration. 
 
 ### Adult
 
+The [normal exit options in the PFRDA regulations, page 31](https://npstrust.org.in/sites/default/files/act-and-regulations-documents/exits-and-withdrawals-under-the-national-pension-system-regulations-2015-last-amended-on-16-december-2025.pdf#page=31) include the 80% cash route within the ₹8–12 lakh band. For a separate calculation of tax at exit, see [Withdrawals](methods.md#retirement-withdrawals). The product and retirement projections remain pre-tax.
+
 The [PFRDA All Citizen model](https://pfrda.org.in/en/schemes/national-pension-system/nps-for-all-citizen-models) and [NPS Trust normal exit guidance](https://npstrust.org.in/normal-exit) describe the exit options. The example assumes a resident citizen joining the common scheme at ages 18–59. It limits projections to 40 years and age 75 for modelling. Those limits are application choices. It excludes government, corporate, special, tax-saving and post-60 entry cases.
 
 - A normal exit is assumed after 15 years of subscription or at age 60, whichever comes first. The default full-cash route applies through ₹8 lakh. For higher balances the illustrated route takes 80% in cash and buys an annuity with the remainder. In the band above ₹8 lakh through ₹12 lakh, the single-balance panel also shows the alternative of ₹6 lakh upfront and the rest in an annuity or systematic unit redemption over at least six years.

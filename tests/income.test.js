@@ -137,3 +137,25 @@ test('Invalid rates, ages, counts, expenses and misaligned histories fail',()=>{
   assert.throws(()=>I.deposit({...I.defaults.deposit,term:.5}));
   assert.throws(()=>I.epf({...I.defaults.epf,years:0}));
 });
+
+test('Deposit interest tax is reserved before compounding across renewals',()=>{
+  const z=I.deposit({...I.defaults.deposit,amount:100000,rate:8,renewRate:4,term:1,renewals:1,taxRate:25});
+  close(z.effectiveRate,.26);
+  close(z.rows[0].quarterTax,520);close(z.rows[0].netBalance,101480);
+  close(z.last.netBalance,100000*1.0148**4*1.0074**4);
+  close(z.last.interestTax,(z.last.netBalance-100000)*.26/.74);
+  close(z.last.netPaid,8880);close(z.last.payoutTax,3120);
+  close(z.last.netPayoutPV,z.rows.reduce((v,r)=>v+(r.quarter<=4?1480:740)/1.05**(r.quarter/4),100000/1.05**2));
+  close(z.last.netToday,z.last.netBalance/1.05**2);
+});
+test('Zero tax preserves both original paths and tax cannot erode principal',()=>{
+  const p=I.defaults.deposit,z=I.deposit({...p,taxRate:0});
+  for(const r of z.rows){
+    close(r.netPaid,r.paid);close(r.netBalance,r.balance);
+    close(r.netPayoutPV,r.payoutPV);close(r.interestTax,0);
+  }
+  const flat=I.deposit({...p,rate:0,renewRate:0,taxRate:30});
+  close(flat.last.netBalance,p.amount);close(flat.last.payoutTax,0);
+  assert.equal(I.deposit({...p,taxRate:30}).firstExcess,z.firstExcess);
+  for(const taxRate of [-1,30.01,NaN,Infinity,1.001])assert.throws(()=>I.deposit({...p,taxRate}));
+});

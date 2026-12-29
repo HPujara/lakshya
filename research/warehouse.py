@@ -11,9 +11,9 @@ from pathlib import Path
 from contextlib import closing
 
 if __package__:
-    from . import gold, gilt, monthly
+    from . import gold, gilt, monthly, audit, prices as cpi
 else:
-    import gold, gilt, monthly
+    import gold, gilt, monthly, audit, prices as cpi
 
 LOCAL = monthly.LOCAL
 ROOT = LOCAL.parents[1]
@@ -32,6 +32,10 @@ CREATE TABLE market (
 CREATE TABLE cpi_release (
  reference_year INTEGER PRIMARY KEY, released TEXT NOT NULL UNIQUE,
  december_yoy_pct REAL NOT NULL, source TEXT NOT NULL
+);
+CREATE TABLE cpi_monthly (
+ period TEXT PRIMARY KEY, combined_index REAL NOT NULL CHECK(combined_index>0),
+ yoy_pct REAL, status TEXT NOT NULL, vintage TEXT NOT NULL
 );
 CREATE TABLE features (
  forecast_month TEXT PRIMARY KEY REFERENCES market(period), through_date TEXT NOT NULL REFERENCES market(close_date),
@@ -64,7 +68,7 @@ def source_files(annual_url):
     inputs = {name: f'https://raw.githubusercontent.com/{repo}/{rev}/{path}'
               for name, repo, rev, path, _ in monthly.ARCHIVES}
     inputs.update({name: gilt.PREFIX+details[0] for name, details in gilt.ARCHIVES.items()})
-    inputs.update({'equity.csv': annual_url, 'goldbees.csv': gold.SOURCE,
+    inputs.update({cpi.NAME: cpi.SOURCE, 'equity.csv': annual_url, 'goldbees.csv': gold.SOURCE,
                    'gilt-checks.csv': gilt.PREFIX+gilt.EXTRACTS})
     for name in [*inputs, 'monthly.csv', 'paired.csv', 'gilt-monthly.csv']:
         raw = (LOCAL/name).read_bytes()
@@ -125,7 +129,7 @@ def features(rows, releases):
                trailing(5, 12), trailing(6, 12), known)
 
 
-def write_database(path, rows, releases, sources):
+def write_database(path, rows, releases, sources, monthly_prices):
     with closing(sqlite3.connect(path)) as db:
         db.execute('PRAGMA foreign_keys=ON')
         db.executescript(SCHEMA)
@@ -133,6 +137,7 @@ def write_database(path, rows, releases, sources):
             db.executemany('INSERT INTO source_file VALUES (?,?,?,?,?,?)', sources)
             db.executemany('INSERT INTO cpi_release VALUES (?,?,?,?)',
                            [(r['year'], r['released'], r['pct'], r['source']) for r in releases])
+            db.executemany('INSERT INTO cpi_monthly VALUES (?,?,?,?,?)', monthly_prices)
             db.executemany('INSERT INTO market VALUES (?,?,?,?,?,?,?,?,?)', rows)
             db.executemany('INSERT INTO features VALUES (?,?,?,?,?,?,?,?)', features(rows, releases))
         if db.execute('PRAGMA integrity_check').fetchone() != ('ok',) or db.execute('PRAGMA foreign_key_check').fetchall():
@@ -149,15 +154,18 @@ def build(data):
         if [r[column] for r in rows if r[column] is not None] != [v for year in years for v in year]:
             raise ValueError('Monthly database and app disagree')
     sources = list(source_files(data['source']))
+    files = audit.inventory(LOCAL, sources)
     releases = prices()
+    levels = cpi.read(LOCAL)
+    data['priceIndex'] = cpi.bundle(levels)
     fd, tmp = tempfile.mkstemp(dir=LOCAL, suffix='.sqlite')
     os.close(fd)
     try:
-        count = write_database(tmp, rows, releases, sources)
+        count = write_database(tmp, rows, releases, sources, levels)
         os.replace(tmp, LOCAL/'research.sqlite')
     finally:
         Path(tmp).unlink(missing_ok=True)
     print('Checked offline panel:', len(rows), 'months and', count, 'lagged feature rows')
     return dict(first=rows[0][0], last=rows[-1][0], months=len(rows), features=count,
                 paired=sum(r[5] is not None and r[6] is not None for r in rows),
-                releases=len(releases), files=[dict(name=r[0], stage=r[1], sha256=r[2]) for r in sources])
+                releases=len(releases), files=files, fingerprint=audit.fingerprint(files))

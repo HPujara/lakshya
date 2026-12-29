@@ -6,9 +6,9 @@ import json
 import math
 import statistics
 if __package__:
-    from . import monthly, volatility, gold, gilt, warehouse
+    from . import monthly, volatility, gold, gilt, warehouse, audit
 else:
-    import monthly, volatility, gold, gilt, warehouse
+    import monthly, volatility, gold, gilt, warehouse, audit
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,12 +65,12 @@ def backtest(values):
 def main():
     raw = SOURCE.read_bytes()
     values = parse(raw)
-    monthly.check(raw,'323fe6ebd0bcd9ed1288a56cc7ffe144e10e267690ad6d7a3d9b96aa1454da1d')
+    monthly.check(raw,audit.ANNUAL_SHA)
     rows,issues,matched=monthly.prepare(values)
     monthly_series=[[row['total_return_pct'] for row in rows[j:j+12]] for j in range(0,len(rows),12)]
     values={2006+i:100*(math.prod(1+r/100 for r in year)-1) for i,year in enumerate(monthly_series)}
-    scores=volatility.report(rows)
-    print('One-month volatility',scores)
+    scores,forecasts=volatility.report(rows)
+    print('One-month volatility MAE', {s['model']: s['mae'] for s in scores})
     records = backtest(values)
     summary = []
     for name in dict.fromkeys(row['model'] for row in records):
@@ -79,7 +79,7 @@ def main():
                             **{k: statistics.mean(r[k] for r in subset)
                                for k in ['covered','crps','brier']}))
     data = dict(start=min(values), returns=list(values.values()), source=URL,
-                monthly=monthly_series,gold=gold.paired(rows),gilt=gilt.prepare(rows),matched=matched,conflicts=issues,volatility=scores,
+                monthly=monthly_series,gold=gold.paired(rows),gilt=gilt.prepare(rows),matched=matched,conflicts=audit.review_conflicts(issues),priorSource=audit.PRIOR_SOURCE,volatility=scores,forecasts=forecasts,
                 sha256=hashlib.sha256((monthly.LOCAL/'monthly.csv').read_bytes()).hexdigest(),
                 summary=summary, folds=records)
     data['audit'] = warehouse.build(data)

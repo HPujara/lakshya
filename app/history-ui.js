@@ -101,7 +101,16 @@ document.addEventListener('click',e=>{
   }
 });
 function historyAction(action){
-  if(action==='scores-export'){
+  if(action==='risk-export'){
+    const rows=data.forecasts;
+    saveCSV([Object.keys(rows[0]),...rows.map(r=>Object.values(r))],'lakshya-volatility-tests.csv');
+  }else if(action.startsWith('risk-model-')){
+    riskIndex=Number(action.slice('risk-model-'.length));
+    const old=$('riskModels'),top=old.getBoundingClientRect().top;
+    old.outerHTML=riskModels();
+    window.scrollBy(0,$('riskModels').getBoundingClientRect().top-top);
+    $('riskModels').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  }else if(action==='scores-export'){
     const rows=globalThis.GOAL_VALIDATION.benchmark.trials;
     saveCSV([Object.keys(rows[0]),...rows.map(r=>Object.values(r))],'lakshya-model-tests.csv');
   }else if(action.startsWith('mixcheck-')||action.startsWith('horizon-')){
@@ -135,7 +144,8 @@ function auditPanel(){
   return box('<div id="auditPanel">'+header('From source files to monthly returns',a.first+' through '+a.last+' · '+a.months+' equity months, '+a.paired+' aligned with both gold and the gilt fund.')+
     '<p class="muted">The local database checks closing dates and returns against the browser inputs. It keeps '+a.features+' research rows with a full year of earlier equity data. Missing asset history stays empty. Each December inflation reading enters only after its release.</p>'+
     '<details><summary>Inspect '+a.files.length+' local file fingerprints</summary>'+
-    table(['File','Stage','SHA-256 prefix'],a.files.map(f=>[f.name,f.stage,f.sha256.slice(0,16)]))+
+    table(['File','Stage','Rows','First','Last','SHA-256 prefix'],a.files.map(f=>[f.name,f.stage,number.format(f.rows),f.first,f.last,f.sha256.slice(0,16)]))+
+    '<p class="footnote">File inventory '+a.fingerprint.slice(0,16)+' · All market inputs and derived files are held locally. Redistribution rights are unresolved. Raw files extend beyond the December 2025 modelling cutoff.</p>'+
     '<p class="footnote">Matching files can share an upstream source. Archive observations may include corrections. The release-date filter applies to CPI. No historical publication times are assumed for the market snapshots.</p></details></div>');
 }
 
@@ -177,4 +187,31 @@ function scorePanel(){
     '<p class="muted">The full archive was seen before designing these tests. The gap removes one year from each training period. It cannot turn these examples into a blind holdout or make overlapping results independent.</p>'+
     table(['Data through','Skipped','Evaluated'],cases.map(x=>[x.through,x.skipped,x.from+'–'+x.to]))+'</details>'+
     btn('scores-export','Export all '+report.trials.length+' model results','sub')+'</div>';
+}
+
+let riskIndex=2;
+function riskModels(){
+  const models=data.volatility,base=models[0],chosen=models[riskIndex];
+  const gap=v=>(v>0?'+':'')+v.toFixed(2);
+  const diff=chosen.yearly.map((x,i)=>x-base.yearly[i]);
+  const spread=Math.max(.01,...models.flatMap(s=>s.yearly.map((v,i)=>Math.abs(v-base.yearly[i]))));
+  const annual=diff.map((v,i)=>{
+    const width=Math.abs(v)/spread*50;
+    return '<div class="riskYear"><span>'+(2011+i)+'</span><div><i style="width:'+width+'%;left:'+(v<0?50-width:50)+'%;background:var('+(v<0?'--accent':'--gold')+')"></i></div><b>'+gap(v)+'</b></div>';
+  }).join('');
+  const description=chosen.model+' had lower absolute error in '+chosen.wins+' of '+chosen.n+' months and lower mean absolute error in '+diff.filter(v=>v<0).length+' of 12 years.';
+  return '<div id="riskModels">'+header('Can a model forecast volatility?', '144 one-month-ahead forecasts for Nifty 50 volatility, January 2011 to December 2022. Errors are in annualised percentage points. Smaller is better.')+
+    table(['Method','MAE','RMSE','MAE gap'],models.map((s,i)=>[s.model,s.mae.toFixed(2),s.rmse.toFixed(2),i?gap(s.gap):'Baseline']))+
+    '<p class="footnote">MAE is mean absolute error. RMSE is root mean square error, which gives larger misses more weight. The gap is the change in MAE relative to repeating last month.</p>'+
+    '<h3>How did the errors change by year?</h3><div class="segment" role="group" aria-label="Compare against last month">'+
+    models.slice(1).map((s,i)=>'<button data-action="risk-model-'+(i+1)+'" aria-pressed="'+(riskIndex===i+1)+'">'+s.model+'</button>').join('')+'</div>'+
+    '<p aria-live="polite" class="muted">'+description+'</p>'+
+    '<div class="riskAxis"><span>Lower error ←</span><span>→ Higher error</span></div>'+annual+
+    '<p class="footnote">Each bar shows the difference in annual mean absolute error against simply repeating the previous month’s volatility. The comparison uses the same scale for all three methods.</p>'+
+    '<details class="note"><summary>How much do the sampled months matter?</summary>'+
+    '<p>These ranges cover the middle 95% of 2,000 resampled differences in mean absolute error. Each draw reuses consecutive groups of months. Negative numbers favour the selected model. Both methods are always scored on the same months.</p>'+
+    table(['Block length','Lower end','Upper end'],[['6 months',...chosen.six.map(gap)],['12 months',...chosen.twelve.map(gap)]])+
+    '<p>Resampling wraps from the last month to the first. It leaves the fitted predictions unchanged. These ranges describe this sample and cannot establish future performance.</p></details>'+
+    '<p class="footnote">Ridge uses trailing 1, 3 and 12 month log volatility averages. EWMA gives more weight to recent squared volatility, halving the weight every three months. These experiments estimate risk and stay separate from the savings simulations.</p>'+
+    btn('risk-export','Export all 144 forecasts ↓','text')+'</div>';
 }
