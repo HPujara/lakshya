@@ -59,7 +59,7 @@ function openProducts(){
   $('schemeEdit').onclick=()=>$('schemeInputs').scrollIntoView({block:'start'});
   $('schemeReturn').onclick=()=>$('schemeResult').scrollIntoView({block:'start'});
   if(ledger)updateIncome();else updateProducts();
-  schemeExtras();showPensionRecords();showRecurring();
+  schemeExtras();showPensionRecords();showRecurring();showUnitLab();
   $('navPlan').hidden=view!=='products';
   if(view==='products'&&!$('navPlanFund').options.length)initNavPlan();
 }

@@ -6,9 +6,9 @@ import json
 import math
 import statistics
 if __package__:
-    from . import monthly, volatility, gold, gilt, warehouse, audit, etfs, references, benchmarks, refresh, vintages, pensions, premium
+    from . import monthly, volatility, gold, gilt, warehouse, audit, etfs, references, benchmarks, refresh, vintages, pensions, premium, unit_history
 else:
-    import monthly, volatility, gold, gilt, warehouse, audit, etfs, references, benchmarks, refresh, vintages, pensions, premium
+    import monthly, volatility, gold, gilt, warehouse, audit, etfs, references, benchmarks, refresh, vintages, pensions, premium, unit_history
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,6 +89,7 @@ def main():
         del fund['closes']
     data['vintages'] = vintages.build(monthly.LOCAL)
     data['pensions'] = pensions.build(monthly.LOCAL)
+    data['units'] = unit_history.build(monthly.LOCAL,data['pensions'])
     data['holdout'] = premium.build(data['references']['funds'])
     catalogue = refresh.catalog(monthly.LOCAL)
     data['audit'] = warehouse.build(data)

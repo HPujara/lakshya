@@ -2,7 +2,7 @@
 <html lang="en-IN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:; img-src 'self' data: file:; connect-src 'none'; object-src 'none'; base-uri 'none'">
-<title>Lakshya v4.1.0 · Personal finance in India</title>
+<title>Lakshya v4.2.0 · Personal finance in India</title>
 <link rel="stylesheet" href="app/style.css">
 <link rel="icon" href="app/mark.svg">
 </head><body>
@@ -224,7 +224,7 @@
 <div class="between"><div class="eyebrow">Product comparison &nbsp; / &nbsp; India</div><button class="export" id="schemeExport">Export CSV ↓</button></div>
 <div class="between schemeHeading"><h1 id="schemeTitle"></h1><div class="segment" id="schemeModes" role="group" aria-label="Product comparison"><button data-view="products">For myself</button><button data-view="child">For a child</button><button data-view="retire">Income</button><button data-view="epf">EPF</button><button data-view="deposit">Fixed deposits</button></div></div>
 <p id="schemeIntro"></p>
-<button class="text" id="rdJump" hidden>Recurring deposits ↓</button><button class="text" id="pensionJump" hidden></button> <button class="text" id="historyJump" hidden></button>
+<button class="text" id="unitJump" hidden></button><button class="text" id="rdJump" hidden>Recurring deposits ↓</button><button class="text" id="pensionJump" hidden></button> <button class="text" id="historyJump" hidden></button>
 </section>
 <button id="schemeEdit" class="primary wide">Edit assumptions ↓</button>
 <div class="schemeLayout">
@@ -253,6 +253,19 @@
 <div class="eyebrow">Published examples &nbsp; / &nbsp; India</div>
 <h2 id="pensionHeading" tabindex="-1"></h2>
 </section>
+<section id="rateReplay" class="marketRecord" hidden></section>
+<section id="unitLab" class="marketRecord" hidden>
+<div class="between"><div class="eyebrow">Fund histories / 43 series</div><button class="export" id="unitSave">Export comparison ↓</button></div>
+<h2>How much of the balance could I access?</h2>
+<p>Compare the same monthly deposit across two histories. Choose a fund, ETF or Tier I pension scheme. The dates reset to their shared months when you change a series.</p>
+<div class="extraInputs"><label>First series<select id="unitA"></select></label><label>Second series<select id="unitB"></select></label>
+<label>First purchase<select id="unitStart"></select></label><label>Final valuation<select id="unitEnd"></select></label>
+<label>Monthly deposit (₹)<input id="unitPay" class="entry" type="number" value="5000" min="1"></label>
+<label>Fee per deposit (₹)<input id="unitFee" class="entry" type="number" value="0" min="0" step="any"></label></div>
+<p role="status" id="unitStatus"></p><div id="unitOutput"></div>
+<details><summary>Check the NAV dates, source differences and risk model</summary>
+<div id="unitAudit"></div><button id="unitModelSave" class="export">Export downside checks ↓</button></details>
+</section>
 <section id="navPlan" class="marketRecord" hidden>
 <div class="between"><div class="eyebrow">NPS Trust / Scheme E · Tier I</div><button class="export" id="navPlanSave">Export units ↓</button></div>
 <h2>How many equity units did each deposit buy?</h2>
@@ -260,7 +273,7 @@
 <div class="extraInputs"><label>Monthly contribution (₹)<input class="entry" id="navPlanAmount" type="number" value="5000"></label>
 <label>Fee per deposit (₹)<input class="entry" id="navPlanFee" type="number" value="0" min="0" step="any"></label><label>Inspect manager<select id="navPlanFund"></select></label></div>
 <p id="navPlanStatus" role="status"></p><div id="navPlanData"></div>
-<p>Based on <a target="_blank" rel="noopener noreferrer" href="https://npstrust.org.in/archive/scheme-return?page=0">NPS Trust monthly scheme disclosures ↗</a>. Six continuing funds only. Later months need reconciliation. Each contribution buys fractional units after the assumed rupee fee. Excludes settlement delays and allocation limits. This is a historical comparison outside the projection model.</p>
+<p>Based on <a target="_blank" rel="noopener noreferrer" href="https://npstrust.org.in/archive/scheme-return?page=0">NPS Trust monthly scheme disclosures ↗</a>. Six continuing funds only. The longer history above compares dated archive observations separately. Each contribution buys fractional units after the assumed rupee fee. Excludes settlement delays and allocation limits. This is a historical comparison outside the projection model.</p>
 </section>
 <section id="schemeHistory" class="marketRecord" hidden aria-labelledby="schemeExtraTitle">
 <div class="eyebrow">Product details &nbsp; / &nbsp; India</div>
@@ -469,6 +482,6 @@
 </details>
 </section>
 </main>
-<footer><button class="brand" data-view="home">Lakshya<span>.</span></button><span>Lakshya v4.1.0 &nbsp; / &nbsp; India &nbsp; / &nbsp; Inputs stay on this device</span><button class="text" data-view="evidence">Methods &amp; limitations ↗</button></footer>
-<script src="data/series.js"></script><script src="data/validation.js"></script><script src="app/engine.js"></script><script src="app/rules.js"></script><script src="app/projection.js"></script><script src="app/age.js"></script><script src="app/costs.js"></script><script src="app/year-tax.js"></script><script src="app/year-tax-ui.js"></script><script src="app/bond-quote.js"></script><script src="app/later-ui.js"></script><script src="app/adaptive.js"></script><script src="app/sales-ui.js"></script><script src="app/edition.js"></script><script src="app/replay.js"></script><script src="app/history-ui.js"></script><script src="app/product-rules.js"></script><script src="app/products.js"></script><script src="app/benefits.js"></script><script src="app/scheme-history.js"></script><script src="app/scheme-history-ui.js"></script><script src="app/pension-examples.js"></script><script src="app/pension-examples-ui.js"></script><script src="app/recurring.js"></script><script src="app/product-ui.js"></script><script src="app/income.js"></script><script src="app/income-ui.js"></script><script src="app/markets.js"></script><script src="app/references.js"></script><script src="app/benchmarks.js"></script><script src="app/benchmark-ui.js"></script><script src="app/mix-history.js"></script><script src="app/mix-history-ui.js"></script><script src="app/reference-ui.js"></script><script src="app/history-checks.js"></script><script src="app/checks-ui.js"></script><script src="app/dollar-costs.js"></script><script src="app/markets-ui.js"></script><script src="app/household.js"></script><script src="app/goal-budget.js"></script><script src="app/goal-markets.js"></script><script src="app/goal-budget-ui.js"></script><script src="app/study-ui.js"></script><script src="app/allocation.js"></script><script src="app/life.js"></script><script src="app/scenarios-ui.js"></script><script src="app/guide.js"></script><script src="app/review.js"></script><script src="app/review-ui.js"></script><script src="app/ml-policy.js"></script><script src="app/plan-writer.js"></script><script src="app/ml-ui.js"></script><script src="app/ui.js"></script>
+<footer><button class="brand" data-view="home">Lakshya<span>.</span></button><span>Lakshya v4.2.0 &nbsp; / &nbsp; India &nbsp; / &nbsp; Inputs stay on this device</span><button class="text" data-view="evidence">Methods &amp; limitations ↗</button></footer>
+<script src="data/series.js"></script><script src="data/validation.js"></script><script src="app/engine.js"></script><script src="app/rules.js"></script><script src="app/projection.js"></script><script src="app/age.js"></script><script src="app/costs.js"></script><script src="app/year-tax.js"></script><script src="app/year-tax-ui.js"></script><script src="app/bond-quote.js"></script><script src="app/later-ui.js"></script><script src="app/adaptive.js"></script><script src="app/sales-ui.js"></script><script src="app/edition.js"></script><script src="app/replay.js"></script><script src="app/history-ui.js"></script><script src="app/product-rules.js"></script><script src="app/products.js"></script><script src="app/benefits.js"></script><script src="app/scheme-history.js"></script><script src="app/scheme-history-ui.js"></script><script src="app/pension-examples.js"></script><script src="app/pension-examples-ui.js"></script><script src="app/recurring.js"></script><script src="app/product-ui.js"></script><script src="app/income.js"></script><script src="app/income-ui.js"></script><script src="app/markets.js"></script><script src="app/references.js"></script><script src="app/benchmarks.js"></script><script src="app/benchmark-ui.js"></script><script src="app/mix-history.js"></script><script src="app/mix-history-ui.js"></script><script src="app/reference-ui.js"></script><script src="app/history-checks.js"></script><script src="app/checks-ui.js"></script><script src="app/dollar-costs.js"></script><script src="app/markets-ui.js"></script><script src="app/household.js"></script><script src="app/goal-budget.js"></script><script src="app/goal-markets.js"></script><script src="app/goal-budget-ui.js"></script><script src="app/study-ui.js"></script><script src="app/allocation.js"></script><script src="app/life.js"></script><script src="app/scenarios-ui.js"></script><script src="app/guide.js"></script><script src="app/review.js"></script><script src="app/review-ui.js"></script><script src="app/ml-policy.js"></script><script src="app/plan-writer.js"></script><script src="app/ml-ui.js"></script><script src="app/unit-lab.js"></script><script src="app/unit-ui.js"></script><script src="app/ui.js"></script>
 </body></html>

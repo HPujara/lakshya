@@ -18,7 +18,7 @@ Run these commands from the repository root with Node.js 24. The demo trains on 
 
 ```sh
 node research/risk_demo.js
-node --test tests/ml-plan.test.js
+node --test tests/ml-plan.test.js tests/unit-lab.test.js
 ```
 
 | Inside the planner | What it does |
@@ -27,6 +27,23 @@ node --test tests/ml-plan.test.js
 | [Goal comparison](app/ml-policy.js) | Updates equity each simulated month and calculates the starting deposit within a user-set budget. |
 | [Local explanations](app/plan-writer.js) | Generates short answers from verified figures using a word model or an optional installed browser model. |
 | [Separate research](docs/monthly-study.md) | Compares volatility forecasts with simple baselines. [Optional boosters](docs/risk-plan.md#reproduction) extend the study to 23 forecasts. |
+
+## How much of a balance can I actually use?
+
+**Products → Compare fund histories** replays equal monthly deposits across [43 historical series](data/README.md#historical-unit-comparison). Compare the account balance with cash available after a fund's lock-in or exit load. Inspect the exact valuation dates, chart the difference and download the unit ledger.
+
+In the example below, ₹5,000 went into each fund every month for 144 months, with no purchase fee. The final valuation was in March 2026.
+
+| Illustrative fund | Final balance | Accessible before tax |
+| --- | ---: | ---: |
+| UTI Nifty 50 Index | ₹14,21,303 | ₹14,21,303 |
+| Axis ELSS | ₹14,24,191 | ₹12,48,672 |
+
+The balance difference was ₹2,888. The estimated accessible amounts differed by ₹1,72,631 because recent ELSS purchases were still locked. The replay applies a fixed set of illustrative terms to the full period.
+
+**Check the model** under the comparison. On 14 other fund histories, 784 of 915 overlapping windows stayed inside the downside estimate. That 85.7% coverage fell short of the nominal 90%. The [data card](data/README.md#downside-check-on-other-funds) explains the timing and limitations.
+
+**EPF** and **Fixed deposits** include historical credit and renewal examples. Compare a contribution pause or track cash left after each annual postal deposit renewal.
 
 ## Explore retirement income
 
@@ -178,4 +195,4 @@ In 144 one-month volatility checks, ridge regression had lower absolute error th
 - [tests](tests/) contains calculation, chronology, data and browser checks.
 - [docs](docs/) explains assumptions, examples and limitations.
 
-Version 4.1.0 is an offline educational prototype. Portfolio projections are pre-tax by default. Family also offers a configurable reserve on gains. Separate tax illustrations cover selected 2026–27 cases and a deposit interest scenario. They cannot determine a tax filing position. Product examples use illustrative rates and market proxies. Personal inputs stay in browser memory during a session. Downloaded reports and CSV files can contain private financial amounts.
+Version 4.2.0 is an offline educational prototype. Portfolio projections are pre-tax by default. Family also offers a configurable reserve on gains. Separate tax illustrations cover selected 2026–27 cases and a deposit interest scenario. They cannot determine a tax filing position. Product examples use illustrative rates and market proxies. Personal inputs stay in browser memory during a session. Downloaded reports and CSV files can contain private financial amounts.

@@ -54,6 +54,7 @@ if(require.main===module){
   const stability=require('./stability').stability(data);
   const alternatives=require('./alternatives').compare(data);
   const risk=require('./risk').fit(data);
+  risk.transfer=require('./risk').transfer(data);
   const result={risk,rows,summary:summary(rows),equityHash:data.sha256,giltHash:data.gilt.hash,benchmark,study,stability,alternatives};
   const details=[Object.keys(trials[0]),...trials.map(x=>Object.values(x))].map(row=>row.join(',')).join('\n');
   fs.writeFileSync(path.join(__dirname,'../data/local/mix-benchmark.csv'),details+'\n');

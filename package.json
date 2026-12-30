@@ -1,7 +1,7 @@
 {
   "name": "lakshya-goal-lab",
   "private": true,
-  "version": "4.1.0",
+  "version": "4.2.0",
   "scripts": {
     "build": "python research/monthly.py && python research/prepare.py && python research/audit.py && node research/goal_validation.js && python research/package_app.py && python research/manifest.py",
     "test": "node --test tests/*.test.js && python -m unittest discover -s tests",

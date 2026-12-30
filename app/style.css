@@ -870,6 +870,19 @@ footer .text{text-align:right}
 @media(max-width:940px){#etfControls{grid-template-columns:repeat(2,minmax(0,1fr))}.etfGrid{grid-template-columns:minmax(0,1fr);gap:10px}.etfGrid svg{font-size:19px}}
 @media(max-width:610px){#etfControls label:nth-child(-n+2){grid-column:1/-1}.etfGrid svg{font-size:34px}.etfGrid .axisPrice{display:none}.etfGrid .axisDates{transform:translateY(5px)}}
 
+.unitChart{margin:20px 0 0;padding:14px;border:1px solid var(--line);border-radius:8px}
+.unitChart svg{width:100%;display:block}
+.unitChart b:first-of-type{color:var(--accent)}
+.unitChart b:last-of-type{color:var(--gold)}
+.unitChart .between{font-size:12px;gap:4px;flex-wrap:wrap}
+.unitCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:18px 0}
+.unitCards article{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:18px}
+.unitCards article+article{border-top-color:var(--gold)}
+.unitCards strong{display:block;font:normal 30px var(--serif);padding:8px 0}
+.unitCards span{color:var(--sub)}
+#unitLab select,#rateReplay select{width:100%;min-width:0}
+#unitLab label,#rateReplay label{min-width:0}
+#unitLab details{margin:18px 0}
 .riskPanel{border-top:3px solid var(--accent)}
 .riskTop{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .riskTop small{letter-spacing:.14em;color:var(--accent);font-weight:700}

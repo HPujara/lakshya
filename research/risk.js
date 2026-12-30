@@ -43,4 +43,32 @@ function fit(data){
     check:{n:errors.length,mae:mean(errors),baseline:mean(baseline),coverage:mean(losses),
       windows:losses.length,...monitor(errors)}};
 }
-module.exports={fit,training,drawdown,monitor};
+
+// Train only on Nifty through each origin. Test downside on separate manager histories.
+// Cross-fund observations overlap and share common market exposures.
+function transfer(data){
+  const {usable}=require('../app/unit-lab');
+  const a=data.monthly.flat(),results=[];
+  for(const item of data.units.items.filter(x=>x.kind==='E'||x.kind==='MF')){
+    const points=usable(item);
+    const returns=points.slice(1).map(([,v],i)=>100*(v/points[i][1]-1));
+    let n=0,hits=0;
+    const rows=[];
+    for(let i=12;i+12<=returns.length;i++){
+      const day=points[i][0],t=12*(+day.slice(0,4)-data.start)+Number(day.slice(5,7));
+      // Avoid both series having observations later than the fund's own valuation date.
+      if(t<145||t>a.length+1)continue;
+      const past=a.slice(0,t-1),x=features(returns.slice(i-12,i));
+      const m=training(past),library=[];
+      for(let j=12;j+12<=past.length;j++){
+        library.push({x:features(past.slice(j-12,j)),loss:drawdown(past.slice(j,j+12))});
+      }
+      const limit=downside(library,m,x),loss=drawdown(returns.slice(i,i+12));
+      rows.push([day,points[i+12][0],limit,loss]);
+      n++;if(loss<=limit)hits++;
+    }
+    if(n)results.push({code:item.code,n,hits,rows});
+  }
+  return results;
+}
+module.exports={fit,training,drawdown,monitor,transfer};
