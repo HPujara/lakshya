@@ -39,7 +39,7 @@ function initRisk(){
       '<input type="text" maxlength="200" id="riskQuery" value="What monthly deposit fits my budget?">'+
       '<label class="tick"><input type="checkbox" id="riskDevice"> Use an installed browser AI model if available</label>'+
       '<button type="button" class="sub" id="riskExplain">Explain</button><p id="riskWords" role="status"></p>'+
-      '<small>Local generation · Ask about coverage, risk, deposits or model error. No downloads. Illustrations only.</small></div>';
+      '<small>Local explanation · Ask about coverage, risk, deposits or model error. No downloads. Illustrations only.</small></div>';
     const button=$('riskExplain'),output=$('riskWords'),query=$('riskQuery');
     button.onclick=async()=>{
       const device=$('riskDevice').checked;

@@ -1,10 +1,36 @@
-# Lakshya &nbsp; / &nbsp; An offline financial planning lab
+# Lakshya · How far could a mutual fund fall?
+
+A daily-NAV research project for Indian mutual funds, with an offline financial planner and a local tool-calling assistant.
+
+[Model card and results](docs/fund-risk.md) · [Feature pipeline](research/fund_panel.py) · [Training](research/train_funds.py) · [API](research/service.py) · [Setup](#try-the-code)
+
+![Historical coverage of the nominal 90th percentile by evaluation period](app/coverage.svg)
+
+**The main finding** is that a good recent score can hide severe crash risk. LightGBM covered 94.91% in the final test period, 80.93% over all four periods and just 21.66% of windows spanning the COVID shock. Historical category quantiles had lower pooled pinball loss. The estimates remain experimental.
+
+| What was tested | Scope |
+|---|---|
+| Daily NAVs | 1,614,056 source observations from 565 equity, hybrid and debt schemes, including early endings |
+| Forecast target | 90th percentile of maximum drawdown over the following 12 months |
+| Evaluation | 41,389 later-period checks with a label embargo and four unseen fund houses |
+| Models | LightGBM, CatBoost, temporal CNN, linear quantile, calibrated ridge and historical comparisons |
+| Explanations | TreeSHAP contributions for 385 dated estimates |
+
+### Three ways to explore
+
+- **Fund risk** lets you inspect forecasts, category distributions, contribution breakdowns, pinball loss and coverage across stress periods.
+- **Plan** compares goals against 4,000 historical paths. The other calculators and research pages remain under **More**.
+- **Ask** handles retirement comparisons, savings goals, market shocks and fund-code questions. It uses the same calculation engine in offline mode and through an optional local FastAPI and Ollama service.
+
+The [assistant benchmark](research/assistant_eval.js) contains 150 development questions. The [live model evaluation](research/eval_llm.py) is separate. No live LLM accuracy is claimed.
+
+## Financial planning examples
 
 **If I invest every month, how much could I have at 60, and how long would it last?**
 
 Start with a goal or enter a mix of monthly investments. Lakshya replays 4,000 paths from Indian market history and shows what changes when you move a crash, miss a deposit or limit equity exposure.
 
-[Run a demo](#try-the-model) · [ML experiment](docs/risk-plan.md) · [Model evaluation](docs/model-card.md) · [Sources](data/README.md) · [Full setup](#try-the-code)
+[Run a demo](#try-the-model) · [Goal risk policy](docs/risk-plan.md) · [Goal distribution evaluation](docs/model-card.md) · [Sources](data/README.md)
 
 ## What does a lower-risk mix cost?
 
@@ -25,7 +51,7 @@ node --test tests/ml-plan.test.js tests/unit-lab.test.js
 | --- | --- |
 | [Risk estimation](research/risk.js) | Refits ridge regression and a nearest-neighbour downside estimate on each offline build. Checks forecast errors and input drift. |
 | [Goal comparison](app/ml-policy.js) | Updates equity each simulated month and calculates the starting deposit within a user-set budget. |
-| [Local explanations](app/plan-writer.js) | Generates short answers from verified figures using a word model or an optional installed browser model. |
+| [Local explanations](app/plan-writer.js) | Generates short answers from verified figures using verified phrases or an optional installed browser model. |
 | [Separate research](docs/monthly-study.md) | Compares volatility forecasts with simple baselines. [Optional boosters](docs/risk-plan.md#reproduction) extend the study to 23 forecasts. |
 
 ## How much of a balance can I actually use?
@@ -155,21 +181,24 @@ Both runs use the same sampled market histories. Lowering the initial budget by 
 
 ## Try the code
 
-**With Node.js 24**, run these 50 tests directly from a fresh checkout. They cover the inflation, fund sales, withdrawal and deduction calculations, check historical risk metrics and compare household budget transfers with an independent monthly ledger. No market files or package installation are needed for this subset.
+**With Node.js 24**, run these data-free tests directly from a fresh checkout. They cover the inflation, fund sales, withdrawal and deduction calculations, check historical risk metrics and compare household budget transfers with an independent monthly ledger. No market files or package installation are needed for this subset.
 
 ```sh
-node --test tests/costs.test.js tests/benefits.test.js tests/transfer.test.js tests/markets.test.js tests/household.test.js tests/deposit.test.js
+node --test tests/costs.test.js tests/benefits.test.js tests/transfer.test.js tests/markets.test.js tests/household.test.js tests/deposit.test.js tests/fund-assistant.test.js
 ```
 
 **For the full application**, follow the [data card](data/README.md) to prepare the annual equity references, monthly and annual index data, RBI policy changes and monthly CPI file and obtain permitted copies of the historical inputs. This repository contains source code and tests. Raw histories, generated series, the research database and the standalone HTML are excluded because redistribution rights have not been established.
 
-With Python 3.12 and Node.js 24, run the following from the repository root after preparing the inputs. Windows users can also run `Build and test.cmd`.
+Use Python 3.12 and Node.js 24. The first acquisition is a fixed historical snapshot. It needs network access or pre-staged files as described in the [daily NAV instructions](docs/fund-risk.md#reproduction). Windows users can run `Build and test.cmd` after installing the dependencies and acquiring the source histories.
 
 ```sh
+python -m pip install -r requirements.txt
+python research/fund_panel.py --acquire
 python research/monthly.py
 python research/prepare.py
 python research/audit.py
 node research/goal_validation.js
+python research/train_funds.py
 python -m unittest discover -s tests
 node --test tests/*.test.js
 python research/package_app.py
@@ -195,4 +224,4 @@ In 144 one-month volatility checks, ridge regression had lower absolute error th
 - [tests](tests/) contains calculation, chronology, data and browser checks.
 - [docs](docs/) explains assumptions, examples and limitations.
 
-Version 4.2.0 is an offline educational prototype. Portfolio projections are pre-tax by default. Family also offers a configurable reserve on gains. Separate tax illustrations cover selected 2026–27 cases and a deposit interest scenario. They cannot determine a tax filing position. Product examples use illustrative rates and market proxies. Personal inputs stay in browser memory during a session. Downloaded reports and CSV files can contain private financial amounts.
+Version 5.0.0 is an educational prototype. Planning works offline. The optional AI service runs separately on loopback. Portfolio projections are pre-tax by default. Family also offers a configurable reserve on gains. Separate tax illustrations cover selected 2026–27 cases and a deposit interest scenario. They cannot determine a tax filing position. Product examples use illustrative rates and market proxies. Personal inputs stay in browser memory during a session. Downloaded reports and CSV files can contain private financial amounts.

@@ -1,0 +1,7 @@
+**
+!Dockerfile
+!requirements.txt
+!research/
+research/*
+!research/fund_panel.py
+!research/train_funds.py

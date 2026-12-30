@@ -1,0 +1,14 @@
+# Tested with Python 3.12. Install CPU PyTorch first for CPU-only use.
+numpy==2.6.0
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.10.0
+lightgbm==4.7.0
+catboost==1.2.10
+torch==2.15.0
+fastapi==0.141.1
+pydantic==2.14.4
+uvicorn==0.54.0
+httpx==0.28.1
+# Optional tracking backend used by --mlflow and --sync-last
+mlflow>=3.5,<4

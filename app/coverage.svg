@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="322" viewBox="0 0 960 322" font-family="Arial, Helvetica, sans-serif" role="img">
+<title>Four later-period tests of LightGBM drawdown coverage</title>
+<desc>Coverage ranged from 60.6 percent in 2018 to 2020 to 96.8 percent in 2021 to 2022. The nominal level was 90 percent.</desc>
+<rect width="960" height="322" rx="16" fill="#103831"/>
+<text x="34" y="44" font-size="17" fill="#99e0c6" letter-spacing="2">LAKSHYA  /  FUND RISK     •     41,389 TEST WINDOWS</text>
+<text x="34" y="91" font-size="33" fill="#faf3e4" font-family="Georgia,serif">How often did the estimate cover the actual fall?</text>
+<g transform="translate(36,142)"><text y="6" font-size="19" fill="#faf3e4">2015 – 2017</text><rect x="158" y="-10" width="620" height="19" rx="5" fill="#31564c"/><rect x="158" y="-10" width="455.70" height="19" rx="5" fill="#ffbf7d"/><text x="806" y="7" font-size="22" fill="#faf3e4">73.5%</text></g>
+<g transform="translate(36,186)"><text y="6" font-size="19" fill="#faf3e4">2018 – 2020</text><rect x="158" y="-10" width="620" height="19" rx="5" fill="#31564c"/><rect x="158" y="-10" width="375.72" height="19" rx="5" fill="#ffbf7d"/><text x="806" y="7" font-size="22" fill="#faf3e4">60.6%</text></g>
+<g transform="translate(36,230)"><text y="6" font-size="19" fill="#faf3e4">2021 – 2022</text><rect x="158" y="-10" width="620" height="19" rx="5" fill="#31564c"/><rect x="158" y="-10" width="600.16" height="19" rx="5" fill="#79d9c0"/><text x="806" y="7" font-size="22" fill="#faf3e4">96.8%</text></g>
+<g transform="translate(36,274)"><text y="6" font-size="19" fill="#faf3e4">2023 – 2025</text><rect x="158" y="-10" width="620" height="19" rx="5" fill="#31564c"/><rect x="158" y="-10" width="588.38" height="19" rx="5" fill="#79d9c0"/><text x="806" y="7" font-size="22" fill="#faf3e4">94.9%</text></g>
+<path d="M752 121V294" stroke="#fff" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="752" y="115" font-size="15" text-anchor="middle" fill="#faf3e4">90% target</text>
+</svg>

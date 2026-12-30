@@ -41,9 +41,9 @@ The drift check flags a recent mean error above 1.5 times the earlier mean or an
 
 ## Generating explanations
 
-[Plan Writer](../app/plan-writer.js) matches a question to four supported topics. The default generator learns conditional next-word frequencies from short, authored examples. It samples one word at a time using the previous two words and checks the required placeholders. This small trigram model can run with no downloaded weights. Its scope is narrower than a general chatbot.
+[Plan Writer](../app/plan-writer.js) matches four goal-comparison topics to verified engine values. The offline mode uses reviewed clauses. The primary Ask page also offers structured LLM tool calls through the local service.
 
-If explicitly enabled and already available, the [browser Prompt API](https://developer.chrome.com/docs/ai/prompt-api) can compose a response from an allowed set of sentences using structured output. The browser receives the question and placeholders. The app supplies the numbers only after checking each returned sentence. Unsupported browsers, unavailable models or rejected output fall back to the local generator. The app issues no web requests. Never enter account identifiers. The assistant cannot execute transactions or change inputs.
+If explicitly enabled and already available, the [browser Prompt API](https://developer.chrome.com/docs/ai/prompt-api) can compose a response from an allowed set of sentences using structured output. The browser receives the question and placeholders. The app supplies the numbers only after checking each returned sentence. Unsupported browsers, unavailable models or rejected output fall back to the offline planner. The app issues no web requests. Never enter account identifiers. The assistant cannot execute transactions or change inputs.
 
 ## Reproduction
 

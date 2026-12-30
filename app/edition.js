@@ -107,6 +107,7 @@ function setTheme(theme){
   try{localStorage.setItem('lakshya-reading',theme);}catch{}
 }
 function displayPage(){
+  RiskDesk.open(view);
   $('reviewPage').hidden=view!=='review';
   if(view==='review')ReviewPage.open();
   $('front').hidden=view!=='home';
@@ -116,7 +117,7 @@ function displayPage(){
   $('scenarioPage').hidden=view!=='scenarios';
   if(view==='scenarios')ScenarioPage.open();
   $('marketPage').hidden=view!=='markets';
-  $('planner').hidden=view==='review'||view==='scenarios'||view==='home'||view==='costs'||products||view==='markets';
+  $('planner').hidden=view==='risk'||view==='ask'||view==='review'||view==='scenarios'||view==='home'||view==='costs'||products||view==='markets';
   if(view==='markets')showMarkets();
   if(products)openProducts();
   document.querySelectorAll('nav button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===(products?'products':view==='review'?'age':view)));
@@ -125,7 +126,7 @@ function displayPage(){
 }
 function route(){
   const dest=location.hash.slice(1);
-  return ['home','plan','age','stress','compare','family','evidence','costs','products','child','retire','epf','deposit','markets','scenarios','review'].includes(dest)?dest:'home';
+  return ['risk','ask','home','plan','age','stress','compare','family','evidence','costs','products','child','retire','epf','deposit','markets','scenarios','review'].includes(dest)?dest:'risk';
 }
 function renderPrices(){
   const start=Number($('priceStart').value),budget=Number($('priceBudget').value);

@@ -53,14 +53,11 @@ test('Cached schedules agree with individual runs including gilt shocks, pause a
   assert.deepEqual(grouped,single);
   assert.equal(L.run(q,rows,false,null,undefined,{schedule:()=>Array(12).fill(1)}).median,L.run(q,rows).median);
 });
-test('Local generation recombines training text while preserving every calculated value',async()=>{
-  const gen=W.train(['First day of the week @a.','Last day of the month @a.']);
-  const rng=L.random(14);
-  assert.ok(Array.from({length:60},()=>gen(rng)).includes('First day of the month @a.'));
+test('Offline explanations preserve every calculated value',async()=>{
   for(const [q,keys] of Object.entries({risk:['initial','cap','fall'],monthly:['target','need','deposit','fit'],goal:['base','trial'],drift:['forecast','mae','count','benchmark']})){
     const facts=Object.fromEntries(keys.map(k=>[k,'value_'+k]));
     for(let i=0;i<100;i++){
-      const reply=await W.answer(q,facts,{rng});
+      const reply=await W.answer(q,facts);
       for(const v of Object.values(facts))assert.ok(reply.text.includes(v));
       assert.doesNotMatch(reply.text,/@/);
     }
@@ -73,7 +70,7 @@ test('Browser model is opt-in, never downloaded, constrained and closed on failu
   const api={availability:async()=>'downloadable',create:async()=>({destroy(){closed++;},
     prompt:async(_,opts)=>malicious?'{"line0":"buy now"}':JSON.stringify(Object.fromEntries(Object.entries(opts.responseConstraint.properties).map(([k,v])=>[k,v.enum[0]])))})};
   const facts={base:'48%',trial:'32%'};
-  assert.equal((await W.answer('goal',facts,{api})).source,'Local word model');
+  assert.equal((await W.answer('goal',facts,{api})).source,'Offline planner');
   assert.equal(closed,0);
   api.availability=async()=>'available';
   assert.equal((await W.answer('goal',facts,{api})).source,'On-device browser model');

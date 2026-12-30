@@ -893,3 +893,47 @@ footer .text{text-align:right}
 .riskAsk .tick{display:flex;align-items:center;margin:12px 0}
 .riskAsk input[type=checkbox]{width:auto}
 .riskAsk input[type=text]{border-color:var(--sub)}
+
+/* Three primary destinations. Existing calculators remain available under More. */
+header .bar nav{display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.3vw,34px);overflow:visible;position:relative}
+header .bar nav>button,header .bar nav summary{font-size:14px;white-space:nowrap}
+#moreViews{position:relative;margin:0;padding:0;background:none;border:0}
+#moreViews summary{font-weight:600;list-style:none;color:inherit;cursor:pointer}
+#moreViews>div{position:absolute;right:0;top:calc(100% + 14px);z-index:99;min-width:194px;display:grid;gap:2px;padding:10px;border:1px solid var(--line);background:var(--bg);box-shadow:0 14px 40px #10261f26}
+#moreViews button{grid-column:1;color:var(--ink);text-align:left;padding:8px 12px;font-size:14px;height:auto}
+#moreViews button:is(:hover,[aria-pressed=true]){background:var(--tint)}
+#fundRisk,#askPage{max-width:1240px;padding:48px 5vw 64px}
+.v5lead h1{font:normal clamp(42px,5.4vw,78px)/1.06 var(--serif);margin:14px 0;letter-spacing:-.04em}
+.v5lead h1 em{color:var(--accent)}
+.v5lead p,.v5section p,.v5explain p,.v5ask p{color:var(--sub);max-width:75ch;font-size:16px;line-height:1.6}
+.v5pick,.v5grid{display:grid;grid-template-columns:1fr 1.2fr 2fr;gap:18px;margin:28px 0 18px}
+.v5pick label,.v5section label,.v5ask label{display:block;font-weight:600;min-width:0}
+.v5pick :is(select,input),.v5section select,.v5ask :is(select,textarea){display:block;margin-top:7px;padding:12px;min-width:0;width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--sub);border-radius:6px}
+.v5grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);margin:20px 0}
+.v5hero,.v5explain,.v5ask{padding:clamp(20px,3.2vw,42px);border:1px solid var(--line);border-radius:12px}
+.v5hero{background:#103831;color:#f9f2df}
+.v5hero .eyebrow,.v5hero p,.v5hero .between{color:#a8dfcf}
+.v5hero h2{color:inherit;font:normal 26px/1.15 var(--serif);overflow-wrap:anywhere}
+.v5number{font:normal clamp(68px,8vw,112px)/1 var(--serif);margin:20px 0 14px;color:#ffc378;letter-spacing:-.045em}
+.v5hero svg{width:100%;display:block;margin-top:14px}
+.v5hero button{margin-top:24px;background:#f7f1df;color:#103831}
+.v5explain .eyebrow{margin-bottom:14px}
+.factorLine{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.factorLine b{color:var(--accent);text-align:right;overflow-wrap:anywhere}
+.factorLine .rise{color:var(--orange)}
+.v5explain p,.v5ask p,.v5section p{margin:14px 0}
+.v5explain details,.v5section details{margin:18px 0}
+.v5alert,#fundNotice:not(:empty){padding:18px 24px;background:var(--tint);border-left:4px solid var(--gold);font-size:15px}
+.v5section{border-top:1px solid var(--sub);margin-top:36px;padding-top:22px}
+.v5section .between,.v5ask .between{flex-wrap:wrap}
+#askPage{max-width:980px}
+.v5ask{margin-top:32px}
+.v5ask textarea{font:20px/1.45 var(--serif);resize:vertical;margin-bottom:20px}
+#askExamples{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+#askExamples .sub{white-space:normal}
+#askAnswer:not(:empty){margin-top:28px;border-top:3px solid var(--accent);padding-top:20px}
+@media(max-width:1000px){header .bar nav{width:100%;padding:5px 0;justify-content:space-between;gap:4px}
+header .bar nav>button,header .bar nav summary{font-size:13px}}
+@media(max-width:760px){.v5pick,.v5grid{grid-template-columns:minmax(0,1fr)}
+#fundRisk,#askPage{padding-top:28px}.v5hero .between{font-size:11px}
+.v5lead h1{font-size:40px}.v5section h2{font-size:26px}}

@@ -1,5 +1,7 @@
 # Lakshya model card · Goal distribution comparison
 
+For the daily NAV study, see the [12-month fund drawdown model card](fund-risk.md).
+
 ## Purpose
 
 Estimate the range of hypothetical end balances and how often a portfolio reaches a fixed cash-flow hurdle. This experiment asks how well two historical methods would have described later outcomes. It cannot validate 15- or 20-year probabilities or rank investments for an individual.

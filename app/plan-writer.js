@@ -1,8 +1,7 @@
 /* Text generation is limited to the facts of one paired simulation. */
 (function(root){
   'use strict';
-  // Each line is a small training corpus. Shared middle words let the word
-  // model produce new continuations while retaining the order of fact slots.
+  // Each group contains reviewed phrasings of one calculated fact.
   const topics={
     funding:[
       /goal|chance|success|meet|funded|compare|paths?|odds|result|summary/,
@@ -38,29 +37,6 @@
       ['The trailing benchmark had an error of @benchmark points on average.',
        'The simple baseline had an error of @benchmark percentage points on average.']]
   };
-  function train(lines){
-    const counts=new Map(),slots=s=>s.match(/@\w+/g)?.join(' ');
-    for(const s of lines){
-      const words=['^','^',...s.split(' '),'$'];
-      for(let i=2;i<words.length;i++){
-        const key=words.slice(i-2,i).join(' ');
-        if(!counts.has(key))counts.set(key,[]);
-        counts.get(key).push(words[i]);
-      }
-    }
-    return rng=>{
-      const words=['^','^'];
-      for(let i=0;i<36;i++){
-        const choices=counts.get(words.slice(-2).join(' '));
-        const word=choices[Math.floor(rng()*choices.length)];
-        if(word==='$')break;
-        words.push(word);
-      }
-      const out=words.slice(2).join(' ');
-      return out.endsWith('.')&&slots(out)===slots(lines[0])?out:lines[0];
-    };
-  }
-  const models=Object.fromEntries(Object.entries(topics).map(([key,[, ...groups]])=>[key,groups.map(train)]));
   // Restrict the optional browser model to a sequence of verified clauses.
   // It never receives account values. Reject any out-of-grammar output.
   async function compose(api,query,groups){
@@ -77,7 +53,7 @@
       return keys.map(k=>reply[k]);
     }finally{session.destroy();}
   }
-  async function answer(question,facts,{api,rng=Math.random}={}){
+  async function answer(question,facts,{api}={}){
     const query=String(question).slice(0,200).toLowerCase();
     const words=query.match(/[a-z]+/g)||[];
     const ranked=Object.keys(topics).map(key=>[key,words.filter(w=>new RegExp('^(?:'+topics[key][0].source+')$').test(w)).length])
@@ -89,14 +65,14 @@
     if(api){
       try{lines=await compose(api,query,topics[topic].slice(1));}catch{lines=null;}
     }
-    const source=lines?'On-device browser model':'Local word model';
-    const text=(lines||models[topic].map(generate=>generate(rng))).join(' ').replace(/@(\w+)/g,(_,k)=>{
+    const source=lines?'On-device browser model':'Offline planner';
+    const text=(lines||topics[topic].slice(1).map(group=>group[0])).join(' ').replace(/@(\w+)/g,(_,k)=>{
       if(!Object.hasOwn(facts,k)||facts[k]==null)throw Error('Missing calculation.');
       return String(facts[k]);
     });
     return {source,text};
   }
-  const api={answer,train};
+  const api={answer};
   if(typeof module!=='undefined')module.exports=api;
   else root.PlanWriter=api;
 })(globalThis);

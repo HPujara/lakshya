@@ -22,7 +22,7 @@ def inventory():
             or f'Lakshya v{version} '.encode() not in preview):
         raise ValueError('Mismatched version metadata.')
     sources = [ROOT / f for f in ('index.html', 'package.json', 'package-lock.json',
-                                  'data/series.js', 'data/validation.js', 'Build and test.cmd')]
+                                  'data/series.js', 'data/validation.js', 'data/funds.js', 'Build and test.cmd', 'Start AI.cmd', 'requirements.txt')]
     for folder in ('app', 'research', 'tests'):
         sources += [p for p in (ROOT / folder).iterdir()
                     if p.suffix in ('.js', '.css', '.svg', '.py')]

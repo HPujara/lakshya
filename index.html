@@ -1,19 +1,44 @@
 <!doctype html>
 <html lang="en-IN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:; img-src 'self' data: file:; connect-src 'none'; object-src 'none'; base-uri 'none'">
-<title>Lakshya v4.2.0 · Personal finance in India</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:; img-src 'self' data: file:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>Lakshya v5.0.0 · Personal finance in India</title>
 <link rel="stylesheet" href="app/style.css">
 <link rel="icon" href="app/mark.svg">
 </head><body>
 <header><div class="bar">
 <button class="brand" data-view="home" aria-label="Lakshya home">Lakshya<span>.</span></button>
-<nav aria-label="Views"><button data-view="home">Explore</button><button data-view="plan" aria-pressed="true">My goal</button><button data-view="age">By age</button><button data-view="stress">Stress tests</button><button data-view="compare">Compare</button><button data-view="family">Family</button><button data-view="products">Products</button><button data-view="costs">Prices &amp; tax</button><button data-view="scenarios">Scenarios</button><button data-view="markets">Markets</button><button data-view="evidence">Evidence</button></nav>
+<nav aria-label="Views"><button data-view="plan">Plan</button><button data-view="risk">Fund risk</button><button data-view="ask">Ask</button><details id="moreViews"><summary>More +</summary><div><button data-view="home">Explore</button><button data-view="age">By age</button><button data-view="stress">Stress tests</button><button data-view="compare">Compare</button><button data-view="family">Family</button><button data-view="products">Products</button><button data-view="costs">Prices &amp; tax</button><button data-view="scenarios">Scenarios</button><button data-view="markets">Markets</button><button data-view="evidence">Evidence</button></div></details></nav>
 <div class="themes" aria-label="Reading mode"><button data-theme="light" aria-pressed="true">Light</button><button data-theme="dark" aria-pressed="false">Dark</button><button data-theme="paper" aria-pressed="false">Newspaper</button></div>
 </div></header><div id="exportSlot" hidden>
 <button id="export" class="export"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Export CSV</button>
 </div>
 <noscript>Enable JavaScript to calculate scenarios locally.</noscript>
+<main id="fundRisk" hidden>
+<div class="v5lead"><div class="eyebrow">Lakshya &nbsp; / &nbsp; Mutual fund research</div>
+<h1>How far could a fund <em>fall?</em></h1>
+<p>Explore the largest peak-to-trough decline over the next twelve months. The estimates use daily NAV histories and a LightGBM quantile model.</p></div>
+<section class="v5pick"><label>Category<select id="fundKind"><option value="E">Equity</option><option value="D">Debt</option><option value="H">Hybrid</option></select></label>
+<label>Find by name or code<input id="fundSearch" type="search" placeholder="Search schemes" maxlength="80"></label>
+<label>Scheme<select id="fundSelect"></select></label></section>
+<div id="fundNotice" role="status"></div>
+<div id="fundDetail"></div>
+<section class="v5section"><div class="between"><div><div class="eyebrow">Evaluation / later periods</div><h2>How often was the estimate enough?</h2></div>
+<label>Test window<select id="fundWindow"><option value="all">All four periods</option><option value="final">Final test · 2023–25</option><option value="unseen">Unseen fund managers</option><option value="credit">2018 credit stress</option><option value="covid">2020 COVID crash</option><option value="rates">2022 rate increases</option></select></label></div>
+<div id="fundScores"></div></section>
+<section class="v5section" id="fundMethods"></section>
+</main>
+<main id="askPage" hidden>
+<div class="v5lead"><div class="eyebrow">Lakshya &nbsp; / &nbsp; Ask the planner</div><h1>What if I <em>retire earlier?</em></h1>
+<p>Try a retirement age, a monthly savings target, a market shock or a fund code. The planner calculates every figure.</p></div>
+<section class="v5ask">
+<form id="questionForm"><label for="question">Your question</label>
+<textarea id="question" maxlength="400" required rows="3">I am 24 and invest ₹15,000 monthly. What if I retire at 50 instead of 60?</textarea>
+<div class="between"><label>Answer mode<select id="askMode"><option value="local">Offline planner</option><option value="ollama">Local LLM via FastAPI</option></select></label>
+<button id="askSubmit" class="primary">Calculate →</button></div></form>
+<div id="askExamples"></div><p id="askPrivacy">The offline planner uses a limited vocabulary. For an installed Ollama model, open the app from the local service. Each question is independent.</p>
+<div id="askAnswer" role="status"></div></section>
+</main>
 <main id="front" hidden>
 <section class="cover">
 <div class="coverCopy">
@@ -482,6 +507,6 @@
 </details>
 </section>
 </main>
-<footer><button class="brand" data-view="home">Lakshya<span>.</span></button><span>Lakshya v4.2.0 &nbsp; / &nbsp; India &nbsp; / &nbsp; Inputs stay on this device</span><button class="text" data-view="evidence">Methods &amp; limitations ↗</button></footer>
-<script src="data/series.js"></script><script src="data/validation.js"></script><script src="app/engine.js"></script><script src="app/rules.js"></script><script src="app/projection.js"></script><script src="app/age.js"></script><script src="app/costs.js"></script><script src="app/year-tax.js"></script><script src="app/year-tax-ui.js"></script><script src="app/bond-quote.js"></script><script src="app/later-ui.js"></script><script src="app/adaptive.js"></script><script src="app/sales-ui.js"></script><script src="app/edition.js"></script><script src="app/replay.js"></script><script src="app/history-ui.js"></script><script src="app/product-rules.js"></script><script src="app/products.js"></script><script src="app/benefits.js"></script><script src="app/scheme-history.js"></script><script src="app/scheme-history-ui.js"></script><script src="app/pension-examples.js"></script><script src="app/pension-examples-ui.js"></script><script src="app/recurring.js"></script><script src="app/product-ui.js"></script><script src="app/income.js"></script><script src="app/income-ui.js"></script><script src="app/markets.js"></script><script src="app/references.js"></script><script src="app/benchmarks.js"></script><script src="app/benchmark-ui.js"></script><script src="app/mix-history.js"></script><script src="app/mix-history-ui.js"></script><script src="app/reference-ui.js"></script><script src="app/history-checks.js"></script><script src="app/checks-ui.js"></script><script src="app/dollar-costs.js"></script><script src="app/markets-ui.js"></script><script src="app/household.js"></script><script src="app/goal-budget.js"></script><script src="app/goal-markets.js"></script><script src="app/goal-budget-ui.js"></script><script src="app/study-ui.js"></script><script src="app/allocation.js"></script><script src="app/life.js"></script><script src="app/scenarios-ui.js"></script><script src="app/guide.js"></script><script src="app/review.js"></script><script src="app/review-ui.js"></script><script src="app/ml-policy.js"></script><script src="app/plan-writer.js"></script><script src="app/ml-ui.js"></script><script src="app/unit-lab.js"></script><script src="app/unit-ui.js"></script><script src="app/ui.js"></script>
+<footer><button class="brand" data-view="home">Lakshya<span>.</span></button><span>Lakshya v5.0.0 &nbsp; / &nbsp; India &nbsp; / &nbsp; Inputs stay on this device</span><button class="text" data-view="evidence">Methods &amp; limitations ↗</button></footer>
+<script src="data/series.js"></script><script src="data/validation.js"></script><script src="data/funds.js"></script><script src="app/engine.js"></script><script src="app/rules.js"></script><script src="app/projection.js"></script><script src="app/age.js"></script><script src="app/costs.js"></script><script src="app/year-tax.js"></script><script src="app/year-tax-ui.js"></script><script src="app/bond-quote.js"></script><script src="app/later-ui.js"></script><script src="app/adaptive.js"></script><script src="app/sales-ui.js"></script><script src="app/edition.js"></script><script src="app/replay.js"></script><script src="app/history-ui.js"></script><script src="app/product-rules.js"></script><script src="app/products.js"></script><script src="app/benefits.js"></script><script src="app/scheme-history.js"></script><script src="app/scheme-history-ui.js"></script><script src="app/pension-examples.js"></script><script src="app/pension-examples-ui.js"></script><script src="app/recurring.js"></script><script src="app/product-ui.js"></script><script src="app/income.js"></script><script src="app/income-ui.js"></script><script src="app/markets.js"></script><script src="app/references.js"></script><script src="app/benchmarks.js"></script><script src="app/benchmark-ui.js"></script><script src="app/mix-history.js"></script><script src="app/mix-history-ui.js"></script><script src="app/reference-ui.js"></script><script src="app/history-checks.js"></script><script src="app/checks-ui.js"></script><script src="app/dollar-costs.js"></script><script src="app/markets-ui.js"></script><script src="app/household.js"></script><script src="app/goal-budget.js"></script><script src="app/goal-markets.js"></script><script src="app/goal-budget-ui.js"></script><script src="app/study-ui.js"></script><script src="app/allocation.js"></script><script src="app/life.js"></script><script src="app/scenarios-ui.js"></script><script src="app/guide.js"></script><script src="app/review.js"></script><script src="app/review-ui.js"></script><script src="app/ml-policy.js"></script><script src="app/plan-writer.js"></script><script src="app/ml-ui.js"></script><script src="app/unit-lab.js"></script><script src="app/unit-ui.js"></script><script src="app/fund-assistant.js"></script><script src="app/fund-ui.js"></script><script src="app/ui.js"></script>
 </body></html>
