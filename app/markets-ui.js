@@ -121,7 +121,7 @@ const showMarkets=(()=>{
     for(const opt of fields.years.options)opt.disabled=Number(opt.value)>len;
     if(len>0&&p.years>len){p.years=1;fields.years.value='1';}
     $('marketGilt').textContent='—';
-    $('marketExport').disabled=true;$('marketResults').hidden=true;z=null;
+    $('fallJump').disabled=true;$('marketExport').disabled=true;$('marketResults').hidden=true;z=null;
     try{
       if(!form.checkValidity())throw Error('Check the investment weights and reference rate. Use whole percentages for the mix and 0–20% for the reference.');
       z=Markets.compare(data,p);
@@ -129,12 +129,71 @@ const showMarkets=(()=>{
     if(real)hint.textContent='A ₹100 basket at the start cost '+money(100*z.priceFactor)+' at the end. The reference rate is also in real terms.';
     $('marketGilt').textContent=z.weights[2]+'%';
     $('marketError').textContent='';
-    $('marketExport').disabled=false;$('marketResults').hidden=false;
-    measure();tables();
+    $('fallJump').disabled=false;$('marketExport').disabled=false;$('marketResults').hidden=false;
+    measure();tables();drawFalls(z);
+  }
+  function initEtfs(){
+    const funds=data.etfs;
+    const left=$('etfLeft'),right=$('etfRight'),from=$('etfFrom'),to=$('etfTo');
+    const panel=$('etfPanel'),summary=$('etfSummary'),download=$('etfExport');
+    $('etfJump').onclick=()=>{$('etfTitle').focus({preventScroll:true});$('etfPage').scrollIntoView();};
+    if(!funds){summary.textContent='Rebuild the local market data for ETF comparisons.';return;}
+    for(const [symbol,item] of Object.entries(funds)){
+      for(const select of [left,right])select.add(new Option(item.name+' · '+symbol,symbol));
+    }
+    left.value='NIFTYBEES';right.value='JUNIORBEES';
+    function sync(){
+      for(const [select,other] of [[left,right],[right,left]]){
+        for(const opt of select.options)opt.disabled=opt.value===other.value;
+      }
+      const a=funds[left.value],b=funds[right.value];
+      const start=Math.max(a.start,b.start),end=Math.min(a.end,b.end);
+      for(const select of [from,to]){
+        select.replaceChildren();
+        for(let year=start;year<=end;year++)select.add(new Option(year,year));
+      }
+      to.value=end;update();
+    }
+    function update(){
+      panel.replaceChildren();download.disabled=true;download.onclick=null;
+      for(const opt of to.options)opt.disabled=+opt.value<+from.value;
+      for(const opt of from.options)opt.disabled=+opt.value>+to.value;
+      let z;
+      try{z=Markets.pairPrices(funds,left.value,right.value,+from.value,+to.value);}
+      catch(e){summary.textContent=e.message;return;}
+      const keys=[z.left,z.right],n=z.dates.length-1;
+      const max=Math.max(...z.series.flatMap(s=>s.value)),scale=Math.ceil(max/50)*50;
+      const y=v=>255-v/scale*228;
+      const grid=[0,.25,.5,.75,1].map(w=>'<path stroke="var(--line)" d="M76 '+y(w*scale)+'H876"/><text class="axisPrice" x="68" y="'+(y(w*scale)+5)+'" text-anchor="end">'+money(w*scale)+'</text>').join('');
+      const lines=z.series.map((s,i)=>'<polyline fill="none" stroke="'+(i?'var(--gold)':'var(--accent)')+'" stroke-width="3" '+(i?'stroke-dasharray="9 4"':'')+' points="'+s.value.map((v,t)=>(76+t*800/n)+','+y(v)).join(' ')+'"/>').join('');
+      const label=keys.map((k,i)=>'<span>'+(i?'┅ ':'━ ')+k+' <b>'+money(z.series[i].value[n])+'</b></span>').join('');
+      const metric=(title,fn)=>[title,...z.series.map(fn)];
+      const rows=[metric('End value',s=>money(s.value[n])),metric('Annualised return',s=>pc(s.cagr)),
+        metric('Annualised volatility',s=>pc(s.volatility)),metric('Deepest drawdown',s=>pc(s.low)),
+        metric('Negative months',s=>s.negative)];
+      summary.textContent=n+' monthly returns · '+z.dates[0]+' to '+z.dates[n]+' · Return correlation '+fmt(z.correlation,3)+
+        (n<60?' · Short history, fewer than five years.':'');
+      panel.innerHTML='<div class="etfKey">'+label+'</div><div class="etfGrid"><div><svg viewBox="0 0 890 296" role="img" aria-label="Value of one hundred rupees in each ETF. Monthly values follow in the table.">'+
+        grid+lines+'<g class="axisDates"><text x="76" y="282">'+z.dates[0]+'</text><text x="876" y="282" text-anchor="end">'+z.dates[n]+'</text></g></svg></div>'+
+        table(['Metric',...keys],rows)+'</div><details><summary>Monthly prices rebased to ₹100</summary>'+
+        table(['Month',...keys],z.dates.map((d,i)=>[d,...z.series.map(s=>money(s.value[i]))]))+'</details>'+
+        '<details><summary>Coverage and sources</summary><p>We keep full years with matching month-end dates. Changing a fund selects the longest shared history. The first December anchors the comparison. Drawdowns use month-end prices. Closing prices can differ from the fund NAV and index total return. These histories do not change the planners.</p>'+
+        table(['ETF','Full years','Raw data'],Object.entries(funds).map(([k,v])=>[k,v.start+'–'+v.end,
+          '<a href="'+v.source+'" target="_blank" rel="noopener noreferrer">Price file ↗</a>']))+'</details>';
+      panel.querySelectorAll('.scroll').forEach(el=>el.tabIndex=0);
+      download.onclick=()=>saveCSV(Markets.priceCSV(z,funds),'lakshya-etfs-'+z.left+'-'+z.right+'.csv');
+      download.disabled=false;
+    }
+    left.onchange=right.onchange=sync;from.onchange=to.onchange=update;
+    sync();
   }
   return function(){
     if(ready){render();return;}
     ready=true;
+    initEtfs();
+    initReferences();
+    initHistoryChecks();
+    initDollarCosts();initLaterMarkets();initBondQuote();
     const f=$('marketInputs'),fields=f.elements;
     for(const key of ['from','to'])for(let y=2008;y<=2025;y++)fields[key].add(new Option(y,y));
     for(const y of [1,3,5,10])fields.years.add(new Option(y+' yr',y));

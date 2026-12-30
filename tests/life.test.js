@@ -83,3 +83,10 @@ test('Unsupported overlaps and invalid retirement schedules are rejected',()=>{
   assert.equal(exact.later.at(-1).home,1);
   assert.throws(()=>I.run(I.defaults.retire,[[]],null,{bills:[1],trace:false}));
 });
+
+test('Additional EMI resets continue across the retirement boundary and stop on time',()=>{
+  const z=run({},{loan:0,loans:[{loan:302000,months:302,apr:0,reset:301,next:12}]}).base;
+  close(z.ledger.rows.at(-1).payment,1000);
+  close(z.later[0].loan,2000*.01/(1-1.01**-2));
+  close(z.later[1].loan,z.later[0].loan);close(z.later[2].loan,0);
+});

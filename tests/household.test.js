@@ -71,3 +71,35 @@ test('The minimum extra opening buffer covers every payment and reserve down to 
   const fits=x=>H.ledger({...q,cash:x},schedule).rows.every(r=>r.cash+1e-6>=r.floor&&r.gap===0&&r.one+r.two+1e-6>=r.requested);
   assert.ok(fits(extra));assert.ok(!fits(extra-1));
 });
+test('One loan in either slot has equivalent payments, balances and reserves',()=>{
+  const a=H.ledger(h,schedule);
+  const b=H.ledger({...h,loan:0,loans:[{loan:h.loan,months:h.months,apr:h.apr}]},schedule);
+  assert.deepEqual(a.rows,b.rows);
+  close(b.emi,h.loan*(.09/12)/(1-(1+.09/12)**-60));
+  assert.equal(b.loans[1].lastDate,'2031-12');
+});
+test('Changing rates amortize only the scheduled balance over the remaining months',()=>{
+  const z=H.ledger({...h,loan:1200,apr:0,months:2,loans:[
+    {loan:2400,months:4,apr:0,reset:3,next:12}]},schedule);
+  close(z.rows[0].payment,1200);close(z.rows[1].loan,1200);
+  close(z.rows[2].payment,1200*.01/(1-1.01**-2));
+  close(z.rows[2].interest,12);close(z.rows[3].loan,0);
+  close(z.rows[4].payment,0);
+  for(const r of z.rows)close(r.floor,h.reserve*(r.payment+r.living));
+});
+test('Current dues take priority and missed payments stay separate from principal',()=>{
+  const plan={...h,pay:0,cash:150,loan:200,months:2,apr:0,spend:0,people:0,reserve:0,loans:[
+    {loan:200,months:2,apr:0}]};
+  const z=H.ledger(plan,schedule,null,[{},{salary:180},{salary:35}]);
+  close(z.rows[0].arrears,50);close(z.rows[1].arrears,70);
+  close(z.rows[2].catchUp,35);close(z.rows[2].loan,0);
+  close(z.loans[0].paid,200);close(z.loans[1].paid,165);close(z.loans[1].arrears,35);
+  close(z.arrears,35);
+});
+test('Incomplete rate resets and unsupported loan counts stop the cash ledger',()=>{
+  const l={loan:100,apr:0,months:3};
+  for(const loans of [null,Array(6).fill(l),[{...l,reset:1,next:8}],[{...l,reset:4,next:8}],
+    [{...l,reset:2}],[{...l,loan:-1}],[{...l,apr:NaN}],[{...l,months:1.1}]]){
+    assert.throws(()=>H.ledger({...h,loans},schedule));
+  }
+});

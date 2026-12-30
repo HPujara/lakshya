@@ -70,7 +70,7 @@
     }
     let arrears=ledger.arrears;
     later.forEach(r=>{
-      const loan=(r.month<=h.months?ledger.emi:0)+arrears;arrears=0;
+      const loan=H.totals(ledger.loans,r.month-1).payment+arrears;arrears=0;
       const due=r.regular+r.home+r.medical+loan;
       bills.push(due);Object.assign(r,{loan,due});
     });

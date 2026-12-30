@@ -163,7 +163,9 @@ function resetSale(){
   addLot(fund==='debt'?'2023-03-31':'2023-04-10',300000,fund==='gold'?100:90);
   addLot('2026-04-10',100000,125);renderTax();
 }
+let refreshSales;
 function renderTax(){
+  refreshSales??=initSalesLedger();refreshSales();
   $('saveLots').disabled=true;
   const panel=$('taxResult'),fund=$('saleFund').value,mode=$('saleMode').value;
   $('fundRule').textContent=fundRules[fund];
@@ -173,9 +175,7 @@ function renderTax(){
   }
   try{
     if($('tax').querySelector('input:invalid'))throw Error('Check the highlighted fields. Use positive amounts and prices, a rate from 0 to 30% and a sale in tax year 2026–27.');
-    const lots=Array.from($('lots').children,row=>{
-      const [d,c,n]=row.querySelectorAll('input');return {bought:d.value,amount:Number(c.value),nav:Number(n.value)};
-    });
+    const lots=purchaseInputs();
     sale=LakshyaCosts.redeem(lots,$('sellDate').value,Number($('sellNAV').value),fund==='equity'?Number($('used').value):0,
       {fund,mode,target:Number($('saleTarget').value),rate:Number($('saleRate').value)});
     const z=sale;

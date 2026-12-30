@@ -12,6 +12,12 @@
       ['expense','What if I miss an expense?',/^(?:what if i miss an expense|expense|expense missed|(?:explain )?(?:the )?(?:shock|emergency expense|pause))$/],
       ['paths','How does it work?',/^(?:how does (?:it|this|the simulation) work|(?:explain )?(?:paths|simulation|sampling|method|assumptions)|what is a path)$/]
     ],
+    adaptive:[
+      ['gaps','Which goal has the largest gap?',/^(?:which goal has the largest gap|largest gap|biggest shortfall|explain (?:my )?shortfall)$/],
+      ['strategy','What changed across strategies?',/^(?:what changed(?: across strategies)?|compare(?: strategies)?|compare the plans|explain the results)$/],
+      ['reserve','How much is set aside?',/^(?:how much is set aside|reserve|tax|explain (?:the )?(?:reserve|tax))$/],
+      ['cash','Why are bills unpaid?',/^(?:why are bills unpaid|cash|bills|unpaid bills|what about bills)$/]
+    ],
     life:[
       ['complete','What counts as funded?',/^(?:what counts as funded|everything funded|what changed|compare(?: timelines)?|explain (?:the )?(?:result|difference|scenarios))$/],
       ['retire','Explain retirement coverage',/^(?:(?:explain |what is )?(?:the )?retirement(?: coverage| bills)?|how long does retirement last)$/],
@@ -30,6 +36,19 @@
     if(at)q=q.slice(0,-at[0].length);
     const id=topics[mode].find(t=>t[2].test(q))?.[0];
     if(!id||!z||at&&!['change','balance','today','range','paid'].includes(id))return fallback;
+    if(mode==='adaptive'){
+      const [fixed,adaptive,glide]=z.policies;
+      if(id==='strategy')return 'With the same monthly budget, fixed deposits met every goal on '+percent(fixed.hits/z.count)+
+        ' of paths, adaptive deposits on '+percent(adaptive.hits/z.count)+' and the glide strategy on '+percent(glide.hits/z.count)+
+        '. Relative to fixed deposits, the glide strategy gained '+glide.won+' successful paths and lost '+glide.lost+'.';
+      if(id==='cash')return z.firstGap?'The first unpaid bill was in '+z.firstGap+'. Reallocating the money left for investments cannot cover that bill.':
+        'The household budget covered the bills. A goal can still fall short when investments earn less than the plan assumed.';
+      if(id==='reserve')return 'The glide strategy set aside '+money(glide.held)+' on average using '+z.tax+
+        '% of positive gains at each deadline. Opening savings are treated as cost. This is a sensitivity check, not a tax calculation.';
+      const g=glide.goals.reduce((a,b)=>a.gap>=b.gap?a:b);
+      return g.gap>0?'Under the glide strategy, '+g.name+' had the largest average gap of '+money(g.gap)+
+        ' across all paths. It reached its target on '+percent(g.hits/z.count)+' of paths.':'All goals finished funded on the sampled glide paths.';
+    }
     if(mode==='life'){
       const {a,b,gained,lost}=z;
       if(id==='complete')return 'Both goals, working bills and every retirement payment must fit on the same path. The original timeline funded everything on '+percent(a.complete)+' of paths and the changed timeline on '+percent(b.complete)+'. '+(b.ledger.firstGap?'The changed budget first fell short in '+b.ledger.firstGap+'.':'These shares include all changes together.');
@@ -58,7 +77,7 @@
     const id=host.id+'Ask';
     host.hidden=false;
     host.innerHTML='<div><div class="eyebrow">Offline assistant</div><h2>Ask about these figures</h2><p class="footnote">Answers use the displayed model. Questions stay in this tab. Leave out personal details.</p></div>'+
-      '<div><form autocomplete="off"><label for="'+id+'">'+(mode==='review'?'Ask about age '+z.baseline.years[index].age+' or name another age in your plan.':'Ask about these two household timelines.')+'</label>'+
+      '<div><form autocomplete="off"><label for="'+id+'">'+(mode==='review'?'Ask about age '+z.baseline.years[index].age+' or name another age in your plan.':mode==='adaptive'?'Ask about shortfalls, the reserve or changes in funding.':'Ask about these two household timelines.')+'</label>'+
       '<div class="askLine"><input class="entry" type="text" maxlength="140" spellcheck="false" autocomplete="off" id="'+id+'" placeholder="'+topics[mode][0][1]+'"><button type="submit" class="primary">Ask</button></div></form>'+
       '<div class="prompts">'+topics[mode].map(t=>'<button type="button">'+t[1]+'</button>').join('')+'</div><div role="status"></div></div>';
     const input=host.querySelector('input'),out=host.querySelector('[role=status]');

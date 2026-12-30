@@ -174,7 +174,64 @@
     }
     return at(low);
   }
-  const api={cpi,rules,priceHistory,taxYear,classify,marginalRate,estimate,redeem};
+  function ledger(purchases,sales,kind,used=0,rate){
+    checkFund(kind);
+    if(!Array.isArray(purchases)||!purchases.length)throw Error('Add at least one purchase above.');
+    if(!Array.isArray(sales)||!sales.length||sales.length>36)throw Error('Use one to 36 sales.');
+    const lots=purchases.map(({bought,amount,nav},i)=>{
+      classify(bought,rules.until,kind);
+      if(!Number.isFinite(amount)||amount<.01||amount>1e9||!Number.isFinite(nav)||nav<.0001||nav>1e7)
+        throw Error('Check the purchase amount and price above.');
+      let quantity=amount/nav;
+      if(kind==='gold'){
+        quantity=Math.round(quantity);
+        if(quantity<1||Math.abs(quantity*nav-amount)>1e-7)throw Error('Use whole gold ETF units.');
+      }
+      return {bought,nav,amount,quantity,left:quantity,number:i+1};
+    }).sort((a,b)=>a.bought.localeCompare(b.bought)||a.number-b.number);
+    let short=0,long=0,proceeds=0,previousTax=0;
+    const matches=[],rows=[];
+    for(const [i,r] of sales.entries()){
+      const {sold,units,price}=r;
+      taxYear(sold);
+      if(i&&sold<sales[i-1].sold)throw Error('Enter sales in date order.');
+      if(!Number.isFinite(units)||units<=0||units>1e9||!Number.isFinite(price)||price<.0001||price>1e7||
+         (kind==='gold'&&!Number.isSafeInteger(units)))throw Error('Check the units and price. Gold ETF sales require whole units.');
+      let left=units,st=0,lt=0;
+      for(const lot of lots){
+        if(lot.bought>sold||left<=0)break;
+        if(!lot.left)continue;
+        const taken=Math.min(lot.left,left),term=classify(lot.bought,sold,kind);
+        const cost=taken*lot.nav,gain=taken*(price-lot.nav);
+        if(term==='short')st+=gain;else lt+=gain;
+        matches.push({sale:i+1,lot:lot.number,bought:lot.bought,sold,term,taken,cost,gain});
+        lot.left-=taken;left-=taken;
+      }
+      if(left>Number.EPSILON*units*8)throw Error('Sale '+(i+1)+' exceeds the units available on '+sold+'.');
+      short+=st;long+=lt;
+      const gross=units*price;
+      proceeds+=gross;
+      if(proceeds>1e12)throw Error('Combined sale proceeds exceed this illustration’s limit.');
+      const tax=estimate(short,long,used,kind,rate).tax;
+      const reserve=tax-previousTax;
+      rows.push({sold,units,price,gross,st,lt,tax,reserve,net:gross-reserve});
+      previousTax=tax;
+    }
+    const totals=estimate(short,long,used,kind,rate);
+    const remaining=lots.reduce((a,l)=>a+l.left,0);
+    const shortLoss=Math.max(0,-short-Math.max(0,long)),longLoss=Math.max(0,-long);
+    const csv=[['Lakshya','Single holding FIFO','2026-27',kind],['Threshold used INR',used,'Short rate',totals.shortRate],
+      ['Sale date','Units','Price','Gross','Short gain','Long gain','Cumulative tax','Reserve change','Cash after reserve'],
+      ...rows.map(r=>[r.sold,r.units,r.price,r.gross,r.st,r.lt,r.tax,r.reserve,r.net]),
+      ['Sale','Purchase','Bought','Sold','Term','Units','Cost','Gain'],
+      ...matches.map(r=>[r.sale,r.lot,r.bought,r.sold,r.term,r.taken,r.cost,r.gain]),
+      ['Lot','Bought','Paid','Purchase price','Units purchased','Remaining units'],
+      ...lots.map(r=>[r.number,r.bought,r.amount,r.nav,r.quantity,r.left]),
+      ['Unused short loss',shortLoss,'Unused long loss',longLoss],
+      ['Threshold applied',totals.relief,'Tax including cess',totals.tax,'Net cash',proceeds-totals.tax]];
+    return {rows,matches,lots,proceeds,remaining,shortLoss,longLoss,net:proceeds-totals.tax,totals,csv};
+  }
+  const api={ledger,cpi,rules,priceHistory,taxYear,classify,marginalRate,estimate,redeem};
   if(typeof module!=='undefined')module.exports=api;
   else root.LakshyaCosts=api;
 })(globalThis);

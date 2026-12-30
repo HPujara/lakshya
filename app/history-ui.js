@@ -141,12 +141,18 @@ function historyAction(action){
 function auditPanel(){
   const a=data.audit;
   if(!a)return '';
+  const market=a.marketFiles;
+  const inventory=market?'<details id="marketInventory"><summary>Inspect '+market.files.length+' market reference files</summary>'+
+    '<p class="footnote">The build checks the original files against their recorded SHA-256 values. Rows after '+market.cutoff+' stay outside the historical replay. Earlier rows may also fall outside the window shared by all assets. GOLDBEES appears in both inventories.</p>'+
+    table(['Reference','Rows','First','Last','After cutoff','SHA-256 prefix'],market.files.map(f=>
+      [f.name,number.format(f.rows),f.first,f.last,number.format(f.after),f.sha256.slice(0,16)]))+
+    '<p class="footnote">Market inventory '+market.fingerprint.slice(0,16)+' · A matching file establishes the version used. It cannot establish when the original figures became public.</p></details>':'';
   return box('<div id="auditPanel">'+header('From source files to monthly returns',a.first+' through '+a.last+' · '+a.months+' equity months, '+a.paired+' aligned with both gold and the gilt fund.')+
     '<p class="muted">The local database checks closing dates and returns against the browser inputs. It keeps '+a.features+' research rows with a full year of earlier equity data. Missing asset history stays empty. Each December inflation reading enters only after its release.</p>'+
     '<details><summary>Inspect '+a.files.length+' local file fingerprints</summary>'+
     table(['File','Stage','Rows','First','Last','SHA-256 prefix'],a.files.map(f=>[f.name,f.stage,number.format(f.rows),f.first,f.last,f.sha256.slice(0,16)]))+
     '<p class="footnote">File inventory '+a.fingerprint.slice(0,16)+' · All market inputs and derived files are held locally. Redistribution rights are unresolved. Raw files extend beyond the December 2025 modelling cutoff.</p>'+
-    '<p class="footnote">Matching files can share an upstream source. Archive observations may include corrections. The release-date filter applies to CPI. No historical publication times are assumed for the market snapshots.</p></details></div>');
+    '<p class="footnote">Matching files can share an upstream source. Archive observations may include corrections. The release-date filter applies to CPI. No historical publication times are assumed for the market snapshots.</p></details>'+inventory+'</div>');
 }
 
 let scoreYears=3,scoreMix=60;

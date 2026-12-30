@@ -6,9 +6,9 @@ import json
 import math
 import statistics
 if __package__:
-    from . import monthly, volatility, gold, gilt, warehouse, audit
+    from . import monthly, volatility, gold, gilt, warehouse, audit, etfs, references, benchmarks, refresh, vintages, pensions, premium
 else:
-    import monthly, volatility, gold, gilt, warehouse, audit
+    import monthly, volatility, gold, gilt, warehouse, audit, etfs, references, benchmarks, refresh, vintages, pensions, premium
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,7 +82,17 @@ def main():
                 monthly=monthly_series,gold=gold.paired(rows),gilt=gilt.prepare(rows),matched=matched,conflicts=audit.review_conflicts(issues),priorSource=audit.PRIOR_SOURCE,volatility=scores,forecasts=forecasts,
                 sha256=hashlib.sha256((monthly.LOCAL/'monthly.csv').read_bytes()).hexdigest(),
                 summary=summary, folds=records)
+    data['etfs'] = etfs.prepare(rows)
+    data['references'] = references.prepare(rows,data['etfs'])
+    data['benchmarks'] = benchmarks.prepare(rows,data)
+    for fund in data['etfs'].values():
+        del fund['closes']
+    data['vintages'] = vintages.build(monthly.LOCAL)
+    data['pensions'] = pensions.build(monthly.LOCAL)
+    data['holdout'] = premium.build(data['references']['funds'])
+    catalogue = refresh.catalog(monthly.LOCAL)
     data['audit'] = warehouse.build(data)
+    data['audit']['marketFiles'] = catalogue
     (ROOT/'data/series.js').write_text('globalThis.LAKSHYA_DATA = '+json.dumps(data, indent=2)+';\n',
                                        encoding='utf-8')
     with (ROOT/'data/local/validation.csv').open('w', newline='', encoding='utf-8') as out:

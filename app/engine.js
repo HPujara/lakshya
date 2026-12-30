@@ -96,6 +96,8 @@
     const step=Array.from({length:years},(_,y)=>Math.pow(1+p.step/100,Math.max(0,y-p.delay)));
     // Cache annual and intra-year factors by return and allocation.
     const cache=step.map(()=>new Map());
+    const zero=Array(12).fill(0),shock=[-p.crash,...zero.slice(1)];
+    const observed=(row,i)=>i<0?null:p.crash&&i+1===crashAt?shock:i<p.flat?zero:(row[i]?.equity??row[i]);
     const weights=step.map((_,i)=>weight(p,i+1));
     for (const row of draws) {
       if (row.length<years) throw new Error('Short path.');
@@ -105,8 +107,15 @@
         const y=i+1, w=weights[i], event=y===p.shockYear;
         const crash=p.crash && y===crashAt;
         // Retain the sampled gilt sequence even when equity is overridden.
+        const schedule=options.schedule?.(observed(row,i-1),observed(row,i));
+        // Gilt returns can differ even when the equity stress override is identical.
+        let bucket=cache[i];
+        if(schedule){
+          if(!bucket.has(schedule))bucket.set(schedule,new Map());
+          bucket=bucket.get(schedule);
+        }
         const key=p.defensive==='gilt'?row[i]:crash?'crash':i<p.flat?'flat':row[i];
-        let factors=cache[i].get(key);
+        let factors=bucket.get(key);
         if(!factors){
           const equity=row[i]?.equity??row[i];
           const debt=p.defensive==='gilt'?row[i]?.gilt:null;
@@ -119,7 +128,8 @@
             let monthly;
             if(isMonthly){
               const r=crash?(m===0?-p.crash:0):i<p.flat?0:equity[m];
-              monthly=(w*(1+r/100)+(1-w)*(debt?1+debt[m]/100:fixed))*fee;
+              const mix=schedule?Math.min(w,schedule[m]):w;
+              monthly=(mix*(1+r/100)+(1-mix)*(debt?1+debt[m]/100:fixed))*fee;
             }else{
               const r=crash?-p.crash:i<p.flat?0:equity;
               monthly=((1+(w*r+(1-w)*p.fixed)/100)*(1-p.fee/100))**(1/12);
@@ -132,7 +142,7 @@
             inside=Math.max(inside,1-growth/high);
           }
           factors={factor:growth, deposits, high, low, inside};
-          cache[i].set(key,factors);
+          bucket.set(key,factors);
         }
         const {factor,deposits,high,low,inside}=factors;
         base*=factor;

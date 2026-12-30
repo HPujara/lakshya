@@ -173,7 +173,7 @@ function risks(){
   note(pct(r.below)+' behind inflation','Share of paths where portfolio growth failed to match assumed inflation.')+
   note(pct(r.cashGap)+' missed an expense','The full emergency amount was unavailable at the time of withdrawal in these paths.')+'</div>');
 }
-function plan(){return sensitivity()+chartPanel()+recover()+recoveryDetails()+risks()+annual();}
+function plan(){return sensitivity()+chartPanel()+riskPanel()+recover()+recoveryDetails()+risks()+annual();}
 const presets=[
   ['No shocks','Clear all five stress settings.',{}],
   ['Income interruption','Pause the first six deposits of the shock year.',{stop:6}],
@@ -316,11 +316,46 @@ function evidence(){
     '<h3>By age uses separate inputs</h3><p>That view samples 216 aligned equity, gilt fund and gold ETF months from 2008–2025. Each account keeps its own deposits. Its PPF illustration assumes a new April opening and a constant rate. See the By age view for sources and limits.</p>'+
     '<p>Run seed '+Lab.seed+' · '+data.sha256.slice(0,12)+' · <a href="docs/methods.md">Method notes</a></p>','prose');
 }
+function readLoans(){
+  return Array.from($('moreLoans').children,row=>Object.fromEntries(
+    Array.from(row.querySelectorAll('input'),el=>[el.dataset.loan,el.disabled?0:el.valueAsNumber])));
+}
+function resetLoans(){
+  $('moreLoans').replaceChildren();$('addLoan').disabled=false;
+}
+function addLoan(){
+  const list=$('moreLoans'),group=document.createElement('fieldset');
+  if(list.childElementCount>=5)return;
+  const number=(name,title,val,max,min=0,step=1)=>'<label class="field">'+title+
+    '<input class="entry" type="number" required min="'+min+'" max="'+max+'" step="'+step+'" data-loan="'+name+'" value="'+val+'"></label>';
+  group.innerHTML='<legend></legend><div class="pair">'+number('loan','Balance (₹)',120000,1e9,1)+
+    number('apr','Annual rate (%)',8,40,0,.01)+number('months','Months left',24,480,1)+
+    number('reset','Rate reset month (0 = none)',0,480)+number('next','New rate (%)',9,40,0,.01)+
+    '</div><button class="text" type="button">Remove loan</button>';
+  const field=k=>group.querySelector('[data-loan="'+k+'"]');
+  function refresh(){
+    Array.from(list.children).forEach((f,i)=>f.querySelector('legend').textContent='Loan '+(i+2));
+    $('addLoan').disabled=list.childElementCount>=5;
+    list.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  group.querySelector('button').onclick=()=>{group.remove();refresh();$('addLoan').focus();};
+  field('reset').oninput=()=>{field('next').disabled=field('reset').valueAsNumber===0;};
+  field('reset').oninput();list.append(group);refresh();field('loan').focus();
+}
+function loanTable(z){
+  if(z.loans.length===1)return '';
+  const body=z.loans.filter(l=>l.original).map(l=>[l.id,rs(l.original),rs(l.periods[0].payment),
+    l.lastDate,rs(l.paid),rs(l.periods[z.rows.length-1]?.principal??0),rs(l.arrears)]);
+  return '<h3>Loan payments</h3>'+table(['Loan','Starting balance','First EMI','Scheduled last month','Paid through plan','Scheduled balance','Overdue'],body)+
+    '<p class="footnote">Each month pays current instalments in loan order, then arrears in the same order. The last month shown assumes all contractual payments are made.</p>';
+}
 function budgetInputs(){
-  return Object.fromEntries(Object.keys(Household.defaults).map(k=>{
+  const values=Object.fromEntries(Object.keys(Household.defaults).map(k=>{
     const el=$('budget-'+k);
     return [k,k==='start'?el.value:el.valueAsNumber];
   }));
+  const loans=readLoans();
+  return loans.length?{...values,loans}:values;
 }
 function budgetPanel(z,baseline){
   const months=z.rows;
@@ -333,7 +368,7 @@ function budgetPanel(z,baseline){
     (z.extra?'<div class="note"><b>'+rs(z.extra)+' extra opening cash</b><p>This would cover all bills and scheduled deposits while maintaining your reserve each month. The largest gap occurs in '+z.tightest+'.</p></div>':'')+
     table(['First month','Amount'],[['Pay',rs(first.salary)],['Living costs',rs(first.living)],['Loan instalment',rs(first.payment)],['Reserve target',rs(first.floor)],['Goal contributions',rs(first.one+first.two)],['Closing cash',rs(first.cash)]])+
     '<p class="footnote">Deposit cash received '+rs(z.receipts)+' · Ending cash '+rs(z.cash)+' · Scheduled loan balance '+rs(z.loan)+' plus overdue instalments '+rs(z.arrears)+'. Goal success counts only the two goals. Missed instalments carry forward without penalties or additional interest. Unpaid living costs are recorded once. Cash earns no interest.</p>'+
-    '<details><summary>Monthly household ledger</summary>'+table(['Month','Pay','Deposit','Living paid','Loan paid','Overdue','Goals','Cash left','New gap'],breakdown)+'</details></div>');
+    loanTable(z)+'<details><summary>Monthly household ledger</summary>'+table(['Month','Pay','Deposit','Living paid','Loan paid','Overdue','Goals','Cash left','New gap'],breakdown)+'</details></div>');
 }
 function household(){
   const second={target:Number($('otherCost').value),years:Number($('otherYears').value),saved:Number($('otherSaved').value)};
@@ -391,6 +426,8 @@ function draw(){
   $('kicker').textContent=view==='plan'?'Personal goal planner':$('goal').value;
   document.querySelectorAll('nav button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view));
   $('familyForm').hidden=view!=='family';
+  $('manyGoals').hidden=view!=='family';
+  if(view==='family')manyBudgetPanel.draw();
   $('ageForm').hidden=view!=='age';$('goalInputs').hidden=view==='age';
   $('stressFields').hidden=view!=='stress' && !shockKeys.some(k=>Number($(k).value)>0||!$(k).validity.valid);
   $('edit').textContent=view==='stress'?'Edit inputs & shocks ↓':'Edit plan inputs ↓';
@@ -412,6 +449,7 @@ function draw(){
     $('results').innerHTML=['evidence','family'].includes(view)?'':stats();
     $('body').innerHTML=views[view]();
     if(view==='evidence')initStudy();
+    if(view==='plan')initRisk();
     chart();
   }catch(e){
     $('error').textContent=e.message;
@@ -434,7 +472,7 @@ function download(){
   if(view==='stress')csv.push(...episodeCSV());
   if (view==='family'){
     const {second,first,result:z,redirect,schedule,budget,inputs}=household();
-    csv.push(['Budget inputs'],...Object.entries(inputs),['Linked deposit',$('linkFD').checked],['Affordable joint hits',budget.both],['Extra opening cash',budget.extra],['Tightest month',budget.tightest??'None'],Object.keys(budget.rows[0]),...budget.rows.map(Object.values));
+    csv.push(['Budget inputs'],...Household.inputRows(inputs),['Linked deposit',$('linkFD').checked],['Affordable joint hits',budget.both],['Extra opening cash',budget.extra],['Tightest month',budget.tightest??'None'],Object.keys(budget.rows[0]),...budget.rows.map(Object.values));
     csv.push(['Family calculation','Single-goal rows above are before splitting'],['Other target',second.target],
       ['Other saved',second.saved],['Other years',second.years],['First SIP',first],['Second SIP',p.sip-first],
       ['Joint hits',z.both],['Best joint hits in sample',z.best],['First amount at best split',z.bestFirst],
@@ -465,8 +503,10 @@ $('inputs').oninput=()=>{
 };
 $('goal').onchange=()=>{assign({...D,...goals[$('goal').selectedIndex]});draw();};
 for(const [k,v] of Object.entries(Household.defaults))$('budget-'+k).defaultValue=v;
+$('addLoan').onclick=addLoan;
+const manyBudgetPanel=initGoalBudget();
 $('familyForm').oninput=()=>{$('export').disabled=true;clearTimeout(timer);timer=setTimeout(draw,200);};
-$('reset').onclick=()=>{inspectedStart='';replayTiming[view==='age'?'age':'stress']='last';if(view==='age'){resetAge();return;}$('linkFD').checked=false;$('cashInputs').open=false;document.querySelectorAll('#familyForm input:not([type=checkbox])').forEach(el=>el.value=el.defaultValue);$('goal').selectedIndex=0;assign(D);real=false;$('model').open=false;switchTo('plan');};
+$('reset').onclick=()=>{inspectedStart='';replayTiming[view==='age'?'age':'stress']='last';if(view==='age'){resetAge();return;}resetLoans();$('linkFD').checked=false;$('cashInputs').open=false;document.querySelectorAll('#familyForm input:not([type=checkbox])').forEach(el=>el.value=el.defaultValue);manyBudgetPanel.reset();$('goal').selectedIndex=0;assign(D);real=false;$('model').open=false;switchTo('plan');};
 $('clear').onclick=()=>{assign(neutral);draw();};
 $('export').onclick=download;
 $('edit').onclick=()=>document.querySelector('aside').scrollIntoView({behavior:'smooth'});

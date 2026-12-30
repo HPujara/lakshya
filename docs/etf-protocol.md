@@ -1,0 +1,9 @@
+# ETF price and NAV study protocol
+
+Recorded 30 December 2026 before scoring. The files were already inventoried for dates and revisions. This is a retrospective test on a later period, with no claim of a pristine prospective experiment. Keep the original training data and planner unchanged.
+
+Use the seven existing ETFs in references.FUNDS and the last recorded exchange close in each completed month of January to November 2026. Exclude December because the snapshots stop on the 24th. Require a NAV for the same date, matching scheme and ISIN, consistent units, positive inputs, the same close dates across funds and no duplicate observations. Stop for review if absolute premium exceeds 10%. Do not replace missing quotes. Preserve the historical split adjustments on the training panel.
+
+Forecast the price premium to NAV in basis points one month ahead. Use three lags of monthly premiums as predictors. Hold each fund's training set fixed through December 2025, and use only observed prior months as new lag values. Compare zero, last premium, a three-month mean and ridge regression with a fitted intercept and unit penalty on standardized predictors (population scale, omit constant effects). Add separate fixed-parameter boosted-tree runs if dependencies are available. Fix 40 trees, depth 2, learning rate 0.05 and seed 117, with one thread per library. Do not tune on the holdout.
+
+Primary metric is mean absolute error over all fund-months. Also show signed bias and per-fund errors. Keep each month’s funds together when resampling, and use circular three-month blocks for 2,000 paired bootstrap draws with seed 117. Report 5th and 95th percentiles of the mean absolute error difference from zero. Eleven dependent months cannot establish a forecasting advantage. Results measure tracking of premiums, not expected returns or tradeable profits. Do not promote any winner into the simulator.

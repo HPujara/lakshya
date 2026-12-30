@@ -59,6 +59,9 @@ function openProducts(){
   $('schemeEdit').onclick=()=>$('schemeInputs').scrollIntoView({block:'start'});
   $('schemeReturn').onclick=()=>$('schemeResult').scrollIntoView({block:'start'});
   if(ledger)updateIncome();else updateProducts();
+  schemeExtras();showPensionRecords();showRecurring();
+  $('navPlan').hidden=view!=='products';
+  if(view==='products'&&!$('navPlanFund').options.length)initNavPlan();
 }
 function readProductForm(form,mode=view){
   const p={mode};

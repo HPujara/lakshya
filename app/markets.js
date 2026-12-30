@@ -98,6 +98,29 @@
     for(let i=0;i<=n;i++)rows.push([dates[i],...series.flatMap(s=>[s.a[i-1],s.value[i],s.draw[i],s.rolling[i-window]]),...(prices?[prices[i],data.priceIndex.flags[dates[i]]||'published']:[])]);
     return rows;
   }
-  const api={defaults,names,compare,stats,correlation,csv};
+  function pairPrices(funds,left,right,from,to){
+    if(!funds||left===right||![left,right].every(k=>Object.hasOwn(funds,k)))throw Error('Choose two different ETFs.');
+    const a=funds[left],b=funds[right];
+    const start=Math.max(a.start,b.start),end=Math.min(a.end,b.end);
+    from=from??start;to=to??end;
+    if(![start,end,from,to].every(Number.isInteger)||from<start||to>end||to<from)
+      throw Error('Use years covered by both ETFs.');
+    const series=[a,b].map(s=>{
+      if(!Array.isArray(s.returns)||s.returns.length!==12*(s.end-s.start+1))throw Error('Incomplete ETF history.');
+      return stats(s.returns.slice(12*(from-s.start),12*(to-s.start+1)),0,12);
+    });
+    const dates=Array.from({length:series[0].a.length+1},(_,i)=>ym(from*12-1+i));
+    return {left,right,from,to,dates,series,correlation:correlation(series[0].a,series[1].a)};
+  }
+  function priceCSV(z,funds){
+    const {left,right,from,to,dates,series:[a,b]}=z;
+    return [['Lakshya','ETF closing prices in INR','No distribution reinvestment'],
+      ['From',from,'To',to],['Symbol','Source','SHA-256'],
+      ...[left,right].map(key=>[key,funds[key].source,funds[key].sha256]),
+      ['Return correlation',z.correlation??'Undefined'],
+      ['Month',left+' return (%)',right+' return (%)',left+' value',right+' value',left+' drawdown (%)',right+' drawdown (%)'],
+      ...dates.map((d,i)=>[d,a.a[i-1]??'',b.a[i-1]??'',a.value[i],b.value[i],a.draw[i],b.draw[i]])];
+  }
+  const api={defaults,names,compare,stats,correlation,csv,pairPrices,priceCSV};
   if(typeof module!=='undefined')module.exports=api;else root.Markets=api;
 })(globalThis);

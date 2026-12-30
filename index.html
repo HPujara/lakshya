@@ -2,7 +2,7 @@
 <html lang="en-IN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:; img-src 'self' data: file:; connect-src 'none'; object-src 'none'; base-uri 'none'">
-<title>Lakshya v3.0.0 · Personal finance in India</title>
+<title>Lakshya v4.1.0 · Personal finance in India</title>
 <link rel="stylesheet" href="app/style.css">
 <link rel="icon" href="app/mark.svg">
 </head><body>
@@ -83,6 +83,7 @@
 <div class="between"><div class="eyebrow">India &nbsp; / &nbsp; Historical returns</div><button class="export" id="marketExport">Export CSV ↓</button></div>
 <div class="between schemeHeading"><h1>Markets through time</h1><button id="marketReset" class="text">Reset example ↺</button></div>
 <p>Compare one investment across the same months. Change the mix to see how far it fell and how long it took to recover.</p>
+<div class="marketLinks"><button class="text" id="fallJump">Declines and recoveries ↓</button><button class="text" id="bondJump">Bond yield ↓</button><button class="text" id="laterJump">ETF model test ↓</button><button class="text" id="fxJump">Dollar expenses ↓</button><button class="text" id="cpiJump">CPI revisions ↓</button><button class="text" id="etfJump">Compare ETF prices ↓</button><button class="text" id="indicesJump">Index returns ↓</button><button class="text" id="replayJump">Monthly replay ↓</button><button class="text" id="mixPastJump">Portfolio replay ↓</button><button class="text" id="benchJump">Bonds and gold ↓</button><button class="text" id="navJump">Price vs NAV ↓</button></div>
 </section>
 <form id="marketInputs">
 <label class="field">First year<select name="from"></select></label>
@@ -109,19 +110,162 @@
 <p class="footnote">Drag the slider or use the arrow keys to inspect a month. All figures are historical, before tax and trading costs.</p>
 </section>
 <div id="marketTables"></div>
+<section id="fallHistory" class="marketRecord">
+<div class="between"><div class="eyebrow">From peak to recovery</div><button class="export" id="fallExport">Export CSV ↓</button></div>
+<h2 tabindex="-1">How did other holdings fare during a fall?</h2>
+<label>Find declines in<select id="fallSeries"></select></label>
+<p id="fallSummary" role="status"></p>
+<div id="fallDetails"></div>
+<p>Each bar shows a fall from a month-end high to the lowest point before recovery or the end of your range. The five deepest appear first. The table compares every holding on those same dates. A recovery reaches the previous high. An open decline shows months elapsed through the last observation.</p>
+</section>
 </div>
+<section id="bondLab" class="marketRecord">
+<div class="between"><div class="eyebrow">Fixed income / Single bond</div><button class="export" id="bondSave">Export cash flows ↓</button></div>
+<h2 tabindex="-1" id="bondTitle">What does this bond yield at its purchase price?</h2>
+<p>Enter the price per ₹100 of face value. Change the market yield in basis points to see how the bond would reprice immediately. A change of 100 bp equals one percentage point.</p>
+<form class="extraInputs" id="bondForm" novalidate>
+<label>Face value (₹)<input name="face" class="entry" type="number" value="100000"></label>
+<label>Price per ₹100<input name="price" class="entry" type="number" step="any" value="98.5"></label>
+<label>Annual coupon (%)<input name="coupon" class="entry" type="number" step="any" value="7"></label>
+<label>Payment frequency<select name="frequency"><option value="1">Annual</option><option value="2" selected>Semiannual</option><option value="4">Quarterly</option></select></label>
+<label>Coupon periods left<input name="periods" class="entry" type="number" value="10"></label>
+<label>Purchase fee (₹)<input name="fee" class="entry" type="number" step="any" value="100"></label>
+<label>Yield change (bp)<input name="shift" class="entry" type="number" step="any" value="100"></label>
+</form>
+<p id="bondInfo" role="status"></p><div id="bondResults"></div>
+<p>The calculation assumes settlement on a coupon date, equal periods, full and timely payments and face value repaid at maturity. Yield is nominal annualised at the selected frequency. Modified duration approximates price sensitivity to small yield changes. The table uses full repricing. Taxes, calls, default and accrued interest are excluded. <a target="_blank" rel="noopener noreferrer" href="https://m.rbi.org.in/commonman/English/scripts/FAQs.aspx?Id=711">RBI bond calculations ↗</a></p>
+</section>
+<section id="laterStudy" class="marketRecord">
+<div class="between"><div class="eyebrow">Later observations / January–November 2026</div><button class="export" id="laterSave">Export study ↓</button></div>
+<h2 tabindex="-1" id="laterTitle">Did a model predict ETF premiums better than zero?</h2>
+<p>A premium means the closing price exceeded the fund’s net asset value. We predicted the next monthly premium for seven ETFs. The target is the price difference in basis points, where 100 bp equals one percentage point.</p>
+<label>Inspect an ETF<select id="laterSymbol"></select></label>
+<p role="status" id="laterStatus"></p><div id="laterModels"></div>
+<p>Mean absolute error (MAE) measures the size of a miss. Lower is better. Positive bias means predictions ran high. A negative difference from zero favours the model. A range crossing zero leaves the comparison uncertain.</p>
+<details><summary>Monthly predictions and closes</summary><div id="laterMonths"></div></details>
+<p>Zero predicts no premium. Last uses the previous month. Mean averages three months. Ridge fits a regression on three prior premiums through December 2025. Later predictions use only earlier readings. Intervals resample paired three-month blocks 2,000 times. Eleven retrospective months are too few to establish a trading advantage. The planner still uses its original data.</p>
+</section>
+<section id="fxHistory" class="marketRecord">
+<div class="between"><div class="eyebrow">Foreign expenses &nbsp; / &nbsp; USD to INR</div><button class="export" id="fxSave">Export CSV ↓</button></div>
+<h2 tabindex="-1">How much did a monthly dollar bill cost in rupees?</h2>
+<p>Compare the cost at each month’s average exchange rate with a budget fixed at the first month’s rate. Try a subscription or a student’s living expenses abroad.</p>
+<div class="extraInputs"><label>Monthly bill (USD)<input type="number" class="entry" id="fxBill" min="1" max="1000000" value="500"></label>
+<label>First month<select id="fxStart"></select></label><label>Last month<select id="fxEnd"></select></label></div>
+<p id="fxStatus" role="status"></p><div id="fxDetails"></div>
+<p>Based on monthly averages of daily observations from the Federal Reserve Board via <a target="_blank" rel="noopener noreferrer" href="https://fred.stlouisfed.org/series/EXINUS">FRED · EXINUS ↗</a>. A payment on a particular day could cost more or less. Excludes fees, bank spreads and taxes.</p>
+</section>
+<section id="cpiHistory" class="marketRecord">
+<div class="between"><div class="eyebrow">All-India combined CPI &nbsp; / &nbsp; 2012 = 100</div><button class="export" id="cpiReleaseSave">Export CSV ↓</button></div>
+<h2 tabindex="-1">What did we know about 2025 inflation?</h2>
+<label>Include releases through<select id="cpiAsOf"></select></label>
+<p id="cpiSummary" role="status"></p>
+<div id="cpiReleaseRows"></div>
+<p>Each rate compares the index with the same month a year earlier. The change is final minus first, in basis points. A change of 100 bp equals one percentage point. Select a date in the table for the official report. This view keeps the same CPI base throughout and does not change the historical replay or forecast inputs.</p>
+</section>
+<section id="etfPage" aria-labelledby="etfTitle">
+<div class="between"><div class="eyebrow">Exchange-traded funds</div><button id="etfExport" class="export" disabled>ETF CSV ↓</button></div>
+<h2 id="etfTitle" tabindex="-1">How did two ETFs compare?</h2>
+<p>Follow ₹100 in each fund over the same months. These separate controls use nominal closing prices, excluding reinvested distributions.</p>
+<div id="etfControls">
+<label>First ETF<select id="etfLeft"></select></label><label>Second ETF<select id="etfRight"></select></label>
+<label>First year<select id="etfFrom"></select></label><label>Last year<select id="etfTo"></select></label>
+</div>
+<div id="etfSummary" role="status"></div><div id="etfPanel"></div>
+</section>
+<section id="references" aria-labelledby="refTitle">
+<div class="between"><div class="eyebrow">Market history &nbsp; / &nbsp; INR</div><button class="export" id="refExport">Export CSV ↓</button></div>
+<h2 id="refTitle" tabindex="-1">Index returns and fund prices</h2>
+<div class="segment" role="group" aria-label="Market history">
+<button id="indexMode" aria-pressed="true">Index returns</button><button id="replayMode" aria-pressed="false">Monthly replay</button><button id="mixPastMode" aria-pressed="false">Portfolio replay</button><button id="benchMode" aria-pressed="false">Bonds and gold</button><button id="navMode" aria-pressed="false">Price vs NAV</button>
+</div>
+<div id="annualControls" class="refControls">
+<label>First year<select id="indexFrom"></select></label>
+<label>Last year<select id="indexTo"></select></label>
+</div>
+<div id="replayControls" class="refControls" hidden>
+<label>Index to inspect<select id="replayIndex"></select></label>
+<label>First month<select id="replayFrom"></select></label>
+<label>Last month<select id="replayTo"></select></label>
+<label>Starting sum (₹)<input id="replayInitial" class="entry" type="number" inputmode="numeric" min="0" max="1000000000" value="100000"></label>
+<label>Monthly addition (₹)<input id="replayMonthly" class="entry" type="number" inputmode="numeric" min="0" max="1000000000" value="5000"></label>
+</div>
+<div id="mixPastControls" hidden>
+<div class="pastGrid">
+<label>Equity index<select id="mixPast-eq"></select></label>
+<label>Bond index or fund<select id="mixPast-bond"></select></label>
+<label>Gold ETF<select id="mixPast-metal"><option value="bees">GOLDBEES</option><option value="hdfc">HDFCGOLD</option></select></label>
+<label>First month<select id="mixPast-from"></select></label>
+<label>Last month<select id="mixPast-to"></select></label>
+<label>Equity (%)<input class="entry" id="mixPast-equity" type="number" min="0" max="100"></label>
+<label>Bonds (%)<input class="entry" id="mixPast-debt" type="number" min="0" max="100"></label>
+<label>Gold remaining<output class="entry" id="mixPast-gold" for="mixPast-equity mixPast-debt"></output></label>
+<label>Restore weights<select id="mixPast-every"><option value="1">Monthly</option><option value="3">Every 3 months</option><option value="6">Every 6 months</option><option value="12">Annually</option></select></label>
+<label>Cost per move (bp)<input class="entry" id="mixPast-cost" type="number" min="0" max="500" step="any"></label>
+<label>Starting sum (₹)<input class="entry" id="mixPast-initial" type="number" min="0" max="1000000000"></label>
+<label>Monthly addition (₹)<input class="entry" id="mixPast-add" type="number" min="0" max="1000000000"></label>
+<label>Yearly increase (%)<input class="entry" id="mixPast-step" type="number" min="0" max="50" step="any"></label>
+<button class="text" id="mixPast-reset">Reset mix ↺</button>
+</div>
+</div>
+<div id="benchControls" class="refControls" hidden>
+<label>Compare with SBI Gilt Fund or switch to gold<select id="benchKey"></select></label>
+<label>First month<select id="benchFrom"></select></label>
+<label>Last month<select id="benchTo"></select></label>
+</div>
+<div id="navControls" class="refControls" hidden>
+<label>Exchange-traded fund<select id="navSymbol"></select></label>
+</div>
+<div id="refSummary" role="status"></div>
+<div id="refPanel"></div>
+</section>
 </main>
 <main id="schemePage" hidden>
 <section class="schemeHead">
 <div class="between"><div class="eyebrow">Product comparison &nbsp; / &nbsp; India</div><button class="export" id="schemeExport">Export CSV ↓</button></div>
 <div class="between schemeHeading"><h1 id="schemeTitle"></h1><div class="segment" id="schemeModes" role="group" aria-label="Product comparison"><button data-view="products">For myself</button><button data-view="child">For a child</button><button data-view="retire">Income</button><button data-view="epf">EPF</button><button data-view="deposit">Fixed deposits</button></div></div>
 <p id="schemeIntro"></p>
+<button class="text" id="rdJump" hidden>Recurring deposits ↓</button><button class="text" id="pensionJump" hidden></button> <button class="text" id="historyJump" hidden></button>
 </section>
 <button id="schemeEdit" class="primary wide">Edit assumptions ↓</button>
 <div class="schemeLayout">
 <section id="schemeInputs" aria-label="Product assumptions"><button id="schemeReturn" class="primary wide">See results ↑</button></section>
 <section id="schemeResult" aria-label="Product illustration"></section>
 </div>
+<section id="rdPlan" class="marketRecord" hidden aria-labelledby="rdTitle">
+<div class="between"><div class="eyebrow">Regular savings &nbsp; / &nbsp; Quarterly interest</div><button class="export" id="rdSave">Export CSV ↓</button></div>
+<h2 id="rdTitle" tabindex="-1">Recurring deposits</h2>
+<p>Set a monthly amount to see what it could grow to. Add a target to find the smallest whole-rupee payment that would reach it.</p>
+<form id="rdInputs" class="extraInputs" novalidate>
+<label>Opening date<input type="date" name="opened" class="entry" value="2027-01-01" min="1900-01-01" max="2099-12-31"></label>
+<label>Monthly deposit (₹)<input class="entry" type="number" name="deposit" min="1" max="10000000" value="5000"></label>
+<label>Months in multiples of 3<input class="entry" type="number" name="months" min="3" max="120" step="3" value="60"></label>
+<label>Assumed rate (% per year)<input class="entry" type="number" name="rate" step="any" min="0" max="25" value="7"></label>
+<label>Interest set aside (%)<input class="entry" type="number" name="reserve" step="any" min="0" max="100" value="0"></label>
+<label>Annual inflation (%)<input class="entry" type="number" name="inflation" step="any" min="0" max="25" value="5"></label>
+<label>Optional maturity target (₹)<input class="entry" type="number" name="target" min="1" max="10000000000" placeholder="Optional"></label>
+<button class="text" id="rdReset" type="button">Reset recurring deposit</button>
+</form>
+<p id="rdStatus" role="status"></p><div id="rdDetails"></div>
+<p>Each deposit starts a month of growth. The nominal annual rate is divided by four and converted to an equivalent monthly rate. Quarterly interest is rounded to paise. Any amount set aside leaves the account at each credit and earns no further interest. The last column adjusts the after-reserve amount for inflation.</p>
+<p>This independent example assumes equal months and timely payments. It excludes penalties, early closure and tax calculations. Actual bank terms and day counts may differ.</p>
+</section>
+<section id="pensionRecords" class="marketRecord" hidden aria-labelledby="pensionHeading">
+<div class="eyebrow">Published examples &nbsp; / &nbsp; India</div>
+<h2 id="pensionHeading" tabindex="-1"></h2>
+</section>
+<section id="navPlan" class="marketRecord" hidden>
+<div class="between"><div class="eyebrow">NPS Trust / Scheme E · Tier I</div><button class="export" id="navPlanSave">Export units ↓</button></div>
+<h2>How many equity units did each deposit buy?</h2>
+<p>Replay 16 equal deposits at the reported NAVs from March 2024 to June 2025. The July 2025 NAV values the existing units. Each fund uses the same deposit dates.</p>
+<div class="extraInputs"><label>Monthly contribution (₹)<input class="entry" id="navPlanAmount" type="number" value="5000"></label>
+<label>Fee per deposit (₹)<input class="entry" id="navPlanFee" type="number" value="0" min="0" step="any"></label><label>Inspect manager<select id="navPlanFund"></select></label></div>
+<p id="navPlanStatus" role="status"></p><div id="navPlanData"></div>
+<p>Based on <a target="_blank" rel="noopener noreferrer" href="https://npstrust.org.in/archive/scheme-return?page=0">NPS Trust monthly scheme disclosures ↗</a>. Six continuing funds only. Later months need reconciliation. Each contribution buys fractional units after the assumed rupee fee. Excludes settlement delays and allocation limits. This is a historical comparison outside the projection model.</p>
+</section>
+<section id="schemeHistory" class="marketRecord" hidden aria-labelledby="schemeExtraTitle">
+<div class="eyebrow">Product details &nbsp; / &nbsp; India</div>
+<h2 id="schemeExtraTitle" tabindex="-1"></h2>
+</section>
 </main>
 <main id="costsPage" hidden>
 <div class="articleHead"><div class="eyebrow">Purchasing power &nbsp; / &nbsp; Capital gains</div>
@@ -143,6 +287,7 @@
 <div class="chapter"><div class="eyebrow">02 &nbsp; / &nbsp; Selling an investment</div><h2>How much can you take home?</h2>
 <p>Choose one holding in one demat account. The oldest purchases sell first. Each holding starts with its own example and keeps your edits until you close or reload the page.</p>
 <label class="field">Holding<select id="saleFund"><option value="equity">Equity-oriented fund</option><option value="debt">Specified debt fund</option><option value="gold">Listed gold ETF</option></select></label>
+<button class="text" type="button" id="yearJump">Combine holdings ↓</button><button class="text" type="button" id="salesJump">Compare multiple sales ↓</button>
 <p id="fundRule" class="footnote"></p>
 <label class="field">How much to sell<select id="saleMode"><option value="all">Sell everything</option><option value="net">I need cash after tax</option><option value="gross">Set a gross sale amount</option></select></label>
 <label class="field" hidden><span id="targetLabel">Cash needed after tax</span><div class="entry"><span>₹</span><input id="saleTarget" type="number" min="0.01" max="1000000000000" step="0.01" value="400000" required disabled></div></label>
@@ -157,6 +302,34 @@
 <div id="taxResult" aria-live="polite"></div>
 <details><summary>Calculation rules and exclusions</summary><div class="prose" id="taxNotes"></div></details>
 <div class="between articleActions"><button class="text" id="resetLots">Reset example</button><button class="sub" id="saveLots">Export sale CSV ↓</button></div></div></article>
+<section class="marketRecord" id="yearSheet" aria-labelledby="yearHeading">
+<div class="between"><div class="eyebrow">Resident individual · New regime · 2026–27</div><button class="export" id="yearExport">Export CSV ↓</button></div>
+<h2 id="yearHeading" tabindex="-1">What changes when you combine sales?</h2>
+<p>Use taxable ordinary income after eligible deductions, excluding the sales below. Enter realised gains before offsets and the annual equity exclusion. Enter losses as negatives. The two starting holdings are examples.</p>
+<label>Ordinary taxable income (₹)<input class="entry" type="number" value="1500000" id="yearIncome" min="0" max="5000000"></label>
+<div id="yearHoldings"></div>
+<div class="marketLinks"><button class="text" id="yearAdd">+ Add holding</button><button class="text" id="yearCopy" disabled>Copy staged sales as a new holding</button><button class="text" id="yearReset">Clear holdings and losses</button></div>
+<p>Copy takes a snapshot. Remove the example rows first for a personal comparison. Avoid counting the same sales twice. Changes to the sale ledger leave copied rows unchanged.</p>
+<h3>Eligible losses brought forward</h3>
+<p>Use positive amounts still available from timely filed returns, one row per loss year.</p>
+<div id="yearLosses"></div><button class="text" id="yearPrior">+ Add prior loss year</button>
+<p role="status" id="yearStatus"></p><div id="yearDetails"></div>
+<details><summary>Scope and calculation order</summary>
+<p>Current losses apply before older balances. Within each year long losses offset other long gains then qualifying equity long gains. Short losses offset ordinary short gains first, then qualifying equity short gains, then remaining long gains in that order. This illustrative ordering can affect tax.</p>
+<p>Use the classifications above. Equity assumes qualifying transactions with applicable securities transaction tax. The model applies the shared equity exclusion once, considers the new-regime rebate and adds cess. It excludes basic exemption adjustments on special gains below the ordinary income floor, surcharge, other special income, statutory rounding, filing eligibility and credits. The result is an illustration, not a return.</p>
+<a href="https://www.incometaxindia.gov.in/documents/d/guest/income_tax_act_2025_as_amended_by_fa_act_2026-pdf" target="_blank" rel="noopener noreferrer">Income-tax Act · sections 108, 111, 156 and 202 ↗</a></details>
+</section>
+<section class="marketRecord" id="salesLedger">
+<div class="between"><div class="eyebrow">Fund sales &nbsp; / &nbsp; 2026–27</div><button id="salesExport" class="export" disabled>Export ledger ↓</button></div>
+<h2 tabindex="-1" id="salesHeading">What changes when you sell in stages?</h2>
+<p>Use the purchase history and tax settings above for one holding. These sales replace the single sale in this illustration. Enter them in date order, with any purchases on the same day counted first.</p>
+<div class="between"><strong id="salesKind"></strong><button class="text" id="salesAdd">+ Add sale</button></div>
+<div id="salesEntries"></div>
+<button class="text" id="salesReset">Reset sale dates and amounts ↺</button>
+<p role="status" id="salesStatus"></p>
+<div id="salesResults"></div>
+<p>Each row recalculates estimated tax to date on the combined gains and losses. A negative reserve change releases part of the earlier estimate. It is not a tax refund. The example covers one holding, one tax year and a single marginal rate where applicable. It excludes losses from other years, other holdings, fees, surcharge and advance tax dates.</p>
+</section>
 <article class="featureArticle" id="withdrawal">
 <form class="chapter"><div class="eyebrow">03 &nbsp; / &nbsp; Retirement withdrawals</div><h2>What reaches your bank?</h2>
 <label class="field">Account<select name="kind"><option value="nps">All Citizen NPS Tier I</option><option value="epf">Recognised EPF</option><option value="ppf">PPF at maturity</option></select></label>
@@ -215,6 +388,7 @@
 <div id="notice"></div>
 <section class="box" hidden id="familyForm">
 <h2>Two goals, one budget</h2>
+<button class="text" type="button" id="manyJump">Plan up to ten goals ↓</button>
 <p class="muted">Your plan is the first goal. Its monthly contribution becomes the total shared budget in this view. Enter a second goal below.</p>
 <div class="pair">
 <label class="field">Second goal today<div class="entry"><span>₹</span><input id="otherCost" type="number" min="1000" max="1000000000" value="500000" required></div></label>
@@ -239,7 +413,9 @@
 <label class="field">Reserve in months<input class="entry" id="budget-reserve" type="number" min="0" step="1" required></label>
 <label class="field">First month off<input class="entry" id="budget-loss" type="number" min="0" step="1" required></label>
 <label class="field">Months without pay<input class="entry" id="budget-off" type="number" min="0" step="1" required></label></div>
-<label class="field"><input type="checkbox" id="linkFD"> Include my existing reinvested deposit</label>
+<div id="moreLoans"></div><button class="text" type="button" id="addLoan">+ Add another loan</button>
+<p class="footnote">Add up to five more outstanding loans. All start in the first budget month. A rate change recalculates the EMI from the selected month, keeping the last payment date fixed. Use 0 for no rate change. Exclude any separate Life events mortgage from these balances.</p>
+<label class="field"><input type="checkbox" id="linkFD" Include my existing reinvested deposit</label>
 <p class="footnote">Includes scheduled withdrawals and remaining maturity cash once, before tax. Exclude these amounts from pay.</p>
 <button type="button" class="text" data-view="deposit">Edit fixed deposit ↗</button></details>
 </section>
@@ -247,7 +423,52 @@
 <div id="body"></div>
 </section>
 </div>
+<section id="manyGoals" hidden aria-labelledby="manyHeading">
+<div class="between"><div class="eyebrow">Family &nbsp; / &nbsp; Monthly cash flow</div><button class="export" id="manyExport">Export both plans ↓</button></div>
+<h2 id="manyHeading" tabindex="-1">Several goals, one budget</h2>
+<p>Compare two ways to divide monthly savings across up to ten deadlines. This example shares your household budget and linked deposit with the two-goal planner. It uses its own goals and monthly limit.</p>
+<div class="between"><span id="manyBudget"></span><button class="text" id="manyEdit">Edit income, expenses &amp; loan ↑</button></div>
+<div class="manySettings">
+<label>Monthly limit (₹)<input id="manyCap" class="entry" type="number" min="0" max="1000000000" step="1"></label>
+<label>Assumed annual return (%)<input id="manyRate" class="entry" type="number" min="0" max="20" step="any"></label>
+<button class="text" id="manyReset">Reset goals &amp; cash changes ↺</button>
+</div>
+<div class="between"><h3>Goals</h3><button class="text" id="manyAdd">+ Add goal</button></div>
+<p>Enter each amount in rupees at its deadline. Exclude these savings from household cash. For equal deadlines, the first goal listed gets priority.</p>
+<div id="manyList"></div>
+<div class="between"><h3>Cash changes</h3><button class="text" id="manyChange">+ Add cash change</button></div>
+<p>A new monthly salary replaces take-home pay from that month. Annual raises still apply on budget anniversaries. A bonus or expense applies once. A pay interruption overrides salary.</p>
+<div id="manyEvents"></div>
+<button type="button" class="text" id="manyTaxApply">Copy incremental tax from Prices &amp; tax ↓</button>
+<p class="footnote" id="manyTaxNote">Optional. Review the tax worksheet first. A positive estimate becomes a one-time March 2027 expense, rounded up to rupees. Exclude any tax already budgeted. The gain reserve below is a separate scenario assumption.</p>
+<div role="status" id="manyStatus"></div>
+<div id="manyResults"></div>
+<section id="manyRisk">
+<div class="between"><h3>How often did all goals finish funded?</h3><button id="manyRiskSave" class="export" disabled>Export paths ↓</button></div>
+<p>Keep the two contribution schedules above. Replace the fixed growth rate with the same market movements for every goal. The remainder after equity goes to the gilt fund.</p>
+<div class="manySettings">
+<label>Equity (%)<input class="entry" type="number" id="manyEquity" value="60" min="0" max="100"></label>
+<label>Extra yearly cost (%)<input class="entry" type="number" id="manyFee" value="0.5" min="0" max="5" step="any"></label>
+<button id="manySimulate" class="primary">Compare 4,000 paths</button>
+</div>
+<div id="manyRiskResults" aria-live="polite"></div>
+</section>
+<section class="marketRecord" id="adaptivePlan">
+<div class="between"><div class="eyebrow">Same household budget / 4,000 paired paths</div><button class="export" id="adaptiveSave" disabled>Export comparison ↓</button></div>
+<h2>What if deposits followed the shortfall?</h2>
+<p>Use the proportional budget’s monthly cash, equity share and annual cost above. The second strategy directs more cash to goals with larger gaps per month remaining. The third also lowers the equity target in the last three years.</p>
+<div class="extraInputs"><label>Reserve on positive gains (%)<input id="adaptiveTax" class="entry" type="number" min="0" max="50" step="any" value="0"></label><label>Rebalance beyond (percentage points)<input id="adaptiveBand" class="entry" type="number" min="0" max="30" step="any" value="5"></label></div>
+<button class="primary" type="button" id="adaptiveRun">Compare strategies</button>
+<div id="adaptiveOut" aria-live="polite"></div><section id="adaptiveGuide" class="localGuide" hidden></section>
+<p>At each deadline, the illustrative reserve applies only to gains over opening savings and deposits. It ignores realised gains during rebalancing, losses across goals and statutory tax rules. No extra trading cost is applied. Results describe historical resampling, without any promise of future success.</p>
+</section>
+<details><summary>How the monthly budget works</summary>
+<p>Each goal grows at a constant effective annual rate converted to a monthly rate. Contributions enter at month end. We recalculate the monthly amount needed after every shortfall. The example applies no tax, fee or automatic inflation increase. Actual returns can vary.</p>
+<p>Household cash first pays current and overdue loan instalments and living costs, including one-off expenses. The reserve and the monthly limit restrict deposits. Unused cash carries forward. Unpaid loan instalments carry forward without penalties. Unpaid living expenses are flagged in the month they arise.</p>
+<p>Deadline order fills the requested monthly amount for the earliest goal first. Proportional funding splits available money by each goal’s current request. On its deadline a goal pays up to the target from its own balance. Any surplus stays separate. A missed payment is recorded without borrowing from other goals.</p>
+</details>
+</section>
 </main>
-<footer><button class="brand" data-view="home">Lakshya<span>.</span></button><span>Lakshya v3.0.0 &nbsp; / &nbsp; India &nbsp; / &nbsp; Inputs stay on this device</span><button class="text" data-view="evidence">Methods &amp; limitations ↗</button></footer>
-<script src="data/series.js"></script><script src="data/validation.js"></script><script src="app/engine.js"></script><script src="app/rules.js"></script><script src="app/projection.js"></script><script src="app/age.js"></script><script src="app/costs.js"></script><script src="app/edition.js"></script><script src="app/replay.js"></script><script src="app/history-ui.js"></script><script src="app/product-rules.js"></script><script src="app/products.js"></script><script src="app/benefits.js"></script><script src="app/product-ui.js"></script><script src="app/income.js"></script><script src="app/income-ui.js"></script><script src="app/markets.js"></script><script src="app/markets-ui.js"></script><script src="app/household.js"></script><script src="app/study-ui.js"></script><script src="app/allocation.js"></script><script src="app/life.js"></script><script src="app/scenarios-ui.js"></script><script src="app/guide.js"></script><script src="app/review.js"></script><script src="app/review-ui.js"></script><script src="app/ui.js"></script>
+<footer><button class="brand" data-view="home">Lakshya<span>.</span></button><span>Lakshya v4.1.0 &nbsp; / &nbsp; India &nbsp; / &nbsp; Inputs stay on this device</span><button class="text" data-view="evidence">Methods &amp; limitations ↗</button></footer>
+<script src="data/series.js"></script><script src="data/validation.js"></script><script src="app/engine.js"></script><script src="app/rules.js"></script><script src="app/projection.js"></script><script src="app/age.js"></script><script src="app/costs.js"></script><script src="app/year-tax.js"></script><script src="app/year-tax-ui.js"></script><script src="app/bond-quote.js"></script><script src="app/later-ui.js"></script><script src="app/adaptive.js"></script><script src="app/sales-ui.js"></script><script src="app/edition.js"></script><script src="app/replay.js"></script><script src="app/history-ui.js"></script><script src="app/product-rules.js"></script><script src="app/products.js"></script><script src="app/benefits.js"></script><script src="app/scheme-history.js"></script><script src="app/scheme-history-ui.js"></script><script src="app/pension-examples.js"></script><script src="app/pension-examples-ui.js"></script><script src="app/recurring.js"></script><script src="app/product-ui.js"></script><script src="app/income.js"></script><script src="app/income-ui.js"></script><script src="app/markets.js"></script><script src="app/references.js"></script><script src="app/benchmarks.js"></script><script src="app/benchmark-ui.js"></script><script src="app/mix-history.js"></script><script src="app/mix-history-ui.js"></script><script src="app/reference-ui.js"></script><script src="app/history-checks.js"></script><script src="app/checks-ui.js"></script><script src="app/dollar-costs.js"></script><script src="app/markets-ui.js"></script><script src="app/household.js"></script><script src="app/goal-budget.js"></script><script src="app/goal-markets.js"></script><script src="app/goal-budget-ui.js"></script><script src="app/study-ui.js"></script><script src="app/allocation.js"></script><script src="app/life.js"></script><script src="app/scenarios-ui.js"></script><script src="app/guide.js"></script><script src="app/review.js"></script><script src="app/review-ui.js"></script><script src="app/ml-policy.js"></script><script src="app/plan-writer.js"></script><script src="app/ml-ui.js"></script><script src="app/ui.js"></script>
 </body></html>

@@ -1,12 +1,75 @@
-# Lakshya
+# Lakshya &nbsp; / &nbsp; An offline financial planning lab
 
-**How much could I have at 60, and how long would it last?**
+**If I invest every month, how much could I have at 60, and how long would it last?**
 
-Lakshya is an offline financial planning prototype for India. Start with a target or build a monthly investment mix without one. Follow the range of balances over time, see what happens when contributions pause and test how long retirement savings cover the bills.
+Start with a goal or enter a mix of monthly investments. Lakshya replays 4,000 paths from Indian market history and shows what changes when you move a crash, miss a deposit or limit equity exposure.
 
-[How it works](docs/methods.md) · [Model evaluation](docs/model-card.md) · [Monthly risk study](docs/monthly-study.md) · [Investment products](docs/products.md) · [Retirement calculations](docs/income.md) · [Data sources](data/README.md)
+[Run a demo](#try-the-model) · [ML experiment](docs/risk-plan.md) · [Model evaluation](docs/model-card.md) · [Sources](data/README.md) · [Full setup](#try-the-code)
+
+## What does a lower-risk mix cost?
+
+![On the same 4,000 paths at ₹13,000 monthly, the share meeting the goal fell from 48.2% to 19.0% as the 90th percentile drawdown fell from 38.1% to 20.2%.](app/compare.svg)
+
+In the [worked example](docs/risk-plan.md), the model starts at **34.4% equity**. To meet the goal in 85% of paths, it needs **₹17,316** a month initially. The original mix needs **₹17,108**. Both results depend on the selected history and assumptions.
+
+## Try the model
+
+Run these commands from the repository root with Node.js 24. The demo trains on synthetic returns and needs no private data or packages. Its numbers differ from the historical example.
+
+```sh
+node research/risk_demo.js
+node --test tests/ml-plan.test.js
+```
+
+| Inside the planner | What it does |
+| --- | --- |
+| [Risk estimation](research/risk.js) | Refits ridge regression and a nearest-neighbour downside estimate on each offline build. Checks forecast errors and input drift. |
+| [Goal comparison](app/ml-policy.js) | Updates equity each simulated month and calculates the starting deposit within a user-set budget. |
+| [Local explanations](app/plan-writer.js) | Generates short answers from verified figures using a word model or an optional installed browser model. |
+| [Separate research](docs/monthly-study.md) | Compares volatility forecasts with simple baselines. [Optional boosters](docs/risk-plan.md#reproduction) extend the study to 23 forecasts. |
+
+## Explore retirement income
+
+[Calculation methods](docs/methods.md) · [Investment products](docs/products.md) · [Retirement calculations](docs/income.md)
 
 ![Retirement income example with ₹1 crore at 60 and a curve showing the share of paths covering every payment through age 90](docs/screens/retirement.png)
+
+## Compare a household plan
+
+- **Family** compares scheduled deposits with two strategies that respond to actual shortfalls across 4,000 paired paths. Test a declining equity target and a reserve for positive gains. Ask the offline assistant which goal had the largest gap. [Calculation details](docs/goal-budget.md#adaptive-deposits-and-gain-reserves).
+- **Prices & tax → Combine holdings** illustrates ordinary income, staged sales, eligible prior losses and changes in tax. Copy a positive difference to the multi-goal budget as one March 2027 expense. [Eligibility and exclusions](docs/methods.md#combined-sales-and-ordinary-income).
+- **Products → For myself** includes a [monthly pension unit replay](data/README.md#monthly-pension-units) for six managers, with an optional fee per payment.
+- **Markets** includes [single bond pricing](docs/methods.md#single-bond), selected stress windows and an [ETF premium study](docs/etf-protocol.md). In 77 matched observations from January to November 2026, the zero-premium baseline had a mean absolute error of 38.26 basis points versus 41.37 for ridge regression. This short study is separate from the planner.
+
+## How does a fund compare with its index?
+
+**Markets → Index returns** compares six total return indices across complete years from 2006 to 2025. Choose a start and end year to inspect growth, annualised returns and down years.
+
+**Products → NPS Tier I performance** compares ten financial years of reported equity, corporate and government securities returns across six pension managers. **Income → LIC annuity example** compares yearly payments and death benefits at the published ages and price. [Sources and assumptions](data/README.md#pension-illustrations).
+
+**Products → PPF rate history** and **For a child → Sukanya rate history** replay ten financial years of rate changes and deposit timing. **EPF → Estimate EPF credits from pay** separates employee, employer and pension credits under the standard capped illustration. [Scope and rules](docs/income.md#payroll-and-small-savings-history).
+
+**Prices & tax → Compare multiple sales** tracks one holding over up to 36 redemptions in the 2026–27 tax year. Each sale consumes the oldest remaining units. The CSV records the allocation by purchase and the change in estimated tax. [Scope and example](docs/methods.md#multiple-sales).
+
+**Family → Plan up to ten goals** compares earliest-deadline funding with proportional funding under one household spending limit. Add salary changes, bonuses and expenses, inspect each month and download both plans. Use **Compare 4,000 paths** to test the affordable deposits against the same sampled market sequences. The separate two-goal simulation remains available. [Calculation and timing](docs/goal-budget.md).
+
+**Evidence → Inspect market reference files** lists the 23 market inputs, their observation dates, rows beyond the cutoff and file fingerprints. An offline comparison tool flags revisions in candidate files. The optional DuckDB check compares six Parquet tables and four queries with SQLite. [Local audit commands](data/README.md#checking-storage-and-market-revisions).
+
+**Markets → Declines and recoveries** follows each month-end fall until the holding regains its previous high. Compare the other assets on the same dates. **CPI revisions** shows the original and final combined inflation releases for 2025 as of a selected publication date. [Snapshot format](data/README.md#reference-snapshots-and-cpi-releases).
+
+**Markets → Portfolio replay** compares scheduled rebalancing with keeping existing holdings. Both receive the same monthly contributions and yearly increases. Choose an equity index, bond reference, gold ETF, cost and date range. Inspect nominal and inflation-adjusted balances, monthly trades and drawdowns. [Calculation details](docs/portfolio-history.md).
+
+**Markets → Bonds and gold** compares SBI Gilt Fund with five Nifty fixed-income indices or two gold ETFs with each other. Choose a window and export the monthly observations. [Benchmark sources](data/README.md#debt-and-gold-comparisons).
+
+**Markets → Dollar expenses** compares a fixed USD bill in rupees with a budget based on the first monthly average. [Source and timing](data/README.md#listed-trusts-and-currency).
+
+**Markets → Monthly replay** compares a starting sum and recurring contributions across six equity indices and the combined Nifty REITs & InvITs total return index from June 2023 to December 2025. Inspect each trading close alongside the RBI policy repo rate and export the balances. The rate provides historical context only. See [timing, coverage and checks](data/README.md#monthly-index-replay-and-policy-rates).
+
+**Markets → Price vs NAV** follows seven ETFs at month end. Select a fund to compare its exchange close with the net asset value per unit, inspect the largest gap and export the underlying observations. Four funds also have a matching annual index series. See [sources, date ranges and unit adjustments](data/README.md#annual-index-totals-and-month-end-navs).
+
+## Compare exchange-traded funds
+
+Choose **Markets → Compare ETF prices** to compare two of seven funds on the same calendar months. The chart starts at ₹100 for both. Inspect annualised returns, volatility, drawdowns and correlation, or download the monthly values with their source hashes. The [coverage table](data/README.md#etf-closing-prices) explains which dates are usable. ETF closing prices exclude reinvested distributions. These comparisons are separate from the portfolio simulations.
 
 ## What would another ₹1,000 a month change?
 
@@ -41,6 +104,10 @@ Open **Prices & tax → Fund sales**, choose an equity-oriented fund, specified 
 In the listed gold ETF example, the first purchase cost ₹100 per unit. At a ₹150 sale price, a ₹14,000 cash target takes 98 whole units. Gross proceeds of ₹14,700 less estimated tax of ₹637 leave ₹14,063. See [rules, eligibility and worked examples](docs/methods.md#fund-sales).
 
 ## What if I need my deposit early?
+
+**Family → Monthly income, expenses & loan** tracks up to six existing loans with separate payoff dates. Additional loans can reset their rate once. The same obligations enter the multi-goal budget and Life events. [Payment order and limits](docs/goal-budget.md#multiple-loans).
+
+**Products → Fixed deposits → Recurring deposits** shows a monthly savings plan with quarterly interest, an optional interest reserve, inflation and a calendar of payments. An optional target solves for the minimum monthly amount. [Calculation and scope](docs/income.md#recurring-deposits).
 
 Open **Products → Fixed deposits**. Set the opening date, term and up to three separate renewal rates. Select **Add withdrawal** to release part of the principal or close the deposit. Enter the rate for the time held and the penalty in percentage points from your bank's terms.
 
@@ -77,7 +144,7 @@ Both runs use the same sampled market histories. Lowering the initial budget by 
 node --test tests/costs.test.js tests/benefits.test.js tests/transfer.test.js tests/markets.test.js tests/household.test.js tests/deposit.test.js
 ```
 
-**For the full application**, follow the [data card](data/README.md) to prepare the required annual reference and monthly CPI file and obtain permitted copies of the historical inputs. This repository contains source code and tests. Raw histories, generated series, the research database and the standalone HTML are excluded because redistribution rights have not been established.
+**For the full application**, follow the [data card](data/README.md) to prepare the annual equity references, monthly and annual index data, RBI policy changes and monthly CPI file and obtain permitted copies of the historical inputs. This repository contains source code and tests. Raw histories, generated series, the research database and the standalone HTML are excluded because redistribution rights have not been established.
 
 With Python 3.12 and Node.js 24, run the following from the repository root after preparing the inputs. Windows users can also run `Build and test.cmd`.
 
@@ -111,4 +178,4 @@ In 144 one-month volatility checks, ridge regression had lower absolute error th
 - [tests](tests/) contains calculation, chronology, data and browser checks.
 - [docs](docs/) explains assumptions, examples and limitations.
 
-Version 3.0.0 is an offline educational prototype. Portfolio projections are pre-tax. Separate tax illustrations cover selected 2026–27 cases and a deposit interest scenario. They cannot determine a tax filing position. Product examples use illustrative rates and market proxies. Personal inputs stay in browser memory during a session. Downloaded reports and CSV files can contain private financial amounts.
+Version 4.1.0 is an offline educational prototype. Portfolio projections are pre-tax by default. Family also offers a configurable reserve on gains. Separate tax illustrations cover selected 2026–27 cases and a deposit interest scenario. They cannot determine a tax filing position. Product examples use illustrative rates and market proxies. Personal inputs stay in browser memory during a session. Downloaded reports and CSV files can contain private financial amounts.

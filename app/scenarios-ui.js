@@ -102,7 +102,7 @@ const ScenarioPage=(()=>{
       note('Retirement deposits rise with pay and stop at retirement. Goals remain invested through their deadlines. Each account is separate. A missed working bill counts even if later cash recovers. The additional home loan is a stream of bills. Home value and sale proceeds are excluded.')+
       note('Retirement savings use 60% equity and 40% gilt before retirement, then 40% equity and 60% gilt. Goal weights and defensive assets follow My goal. All paths use matched years from '+(p.history==='full'?'2008':'2011')+'–2025 and the plan fee. Locked cash reserves stay outside the retirement pot. The end age is an assumption.')+links());
     const records=[['Life events','Nominal INR before tax'],['Seed',Lab.seed],['Continuation seed',Income.seed],['Count',a.n],
-      ...pairs(c),...pairs(p).map(([k,v])=>['Plan '+k,v]),...pairs(h).map(([k,v])=>['Household '+k,v]),...pairs(second).map(([k,v])=>['Second '+k,v]),
+      ...pairs(c),...pairs(p).map(([k,v])=>['Plan '+k,v]),...Household.inputRows(h).map(([k,v])=>['Household '+k,v]),...pairs(second).map(([k,v])=>['Second '+k,v]),
       ['First SIP',first],['Linked deposit',!!fd],['Newly funded',gained],['Newly unfunded',lost]];
     for(const [name,s] of [['Original',a],['Changed',b]]){
       records.push([name],...Object.entries(s).filter(([,v])=>typeof v==='number'||v===null),
